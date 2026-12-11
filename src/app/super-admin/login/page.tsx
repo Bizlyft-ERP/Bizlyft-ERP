@@ -11,7 +11,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
 export default function SuperAdminLoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState('admin@53erp.com');
+  const [email, setEmail] = useState('admin@bizlyft.com');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
@@ -47,7 +47,7 @@ export default function SuperAdminLoginPage() {
           <div className="w-14 h-14 rounded-2xl bg-[#1E3A5F] text-white flex items-center justify-center mx-auto shadow-md">
             <ShieldCheck className="w-7 h-7" />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#1E3A5F]">53 ERP</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-[#1E3A5F]">Bizlyft</h1>
           <p className="text-sm text-muted-foreground">
             System Administration
           </p>

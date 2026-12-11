@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import { cookies } from 'next/headers';
 
-const SECRET = process.env.AUTH_SECRET || '53-erp-local-dev-secret-change-in-prod';
+const SECRET = process.env.AUTH_SECRET || 'bizlyft-local-dev-secret-change-in-prod';
 export const SESSION_COOKIE = 'erp_session';
 
 export interface SessionPayload {

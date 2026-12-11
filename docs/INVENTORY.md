@@ -1,4 +1,4 @@
-# 53 ERP — Inventory Module
+# Bizlyft — Inventory Module
 
 ## Stock Overview (`/inventory`)
 - Dashboard showing **Total Items**, **Total Stock Units**, and **Low Stock Alerts** as stat cards.

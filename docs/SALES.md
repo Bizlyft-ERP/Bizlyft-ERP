@@ -1,4 +1,4 @@
-# 53 ERP — Sales & GST Billing Module
+# Bizlyft — Sales & GST Billing Module
 
 ## Dedicated Voucher Pages
 Each sales voucher has its own dedicated route backed by the shared `SalesVoucherPage` component (`src/components/SalesVoucherPage.tsx`):

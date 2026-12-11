@@ -116,8 +116,8 @@ export function AppSidebar() {
                 <Wrench className="size-4" />
               </div>
               <div className="grid flex-1 text-left leading-tight">
-                <span className="truncate text-sm font-semibold tracking-tight">53 ERP</span>
-                <span className="truncate text-xs opacity-60">Hardware & Tools</span>
+                <span className="truncate text-sm font-semibold tracking-tight">Bizlyft</span>
+                <span className="truncate text-xs opacity-60">Business Management</span>
               </div>
             </SidebarMenuButton>
           </SidebarMenuItem>

@@ -1,4 +1,4 @@
-# 53 ERP — Report & Print Engine Plan
+# Bizlyft — Report & Print Engine Plan
 
 ## Goal
 Provide customizable, per-tenant document printing (invoices, challans, purchase orders, GRN, credit/debit notes) with a browser-based drag-and-drop designer for multi-industry customers.

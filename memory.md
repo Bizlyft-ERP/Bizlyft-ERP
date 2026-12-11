@@ -1,7 +1,7 @@
-# 53 ERP — Project Memory
+# Bizlyft — Project Memory
 
 ## Key Decisions
-- **Domain**: SMB Hardware & Tools Equipment ERP.
+- **Domain**: SMB Business Management Equipment ERP.
 - **Tax**: Indian GST (HSN codes, CGST/SGST/IGST slabs, GSTIN, place of supply).
 - **Sales Channels**: Unified B2B & B2C billing (no Counter POS, no Tool Rental/Repair).
 - **Database**:

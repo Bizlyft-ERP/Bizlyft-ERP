@@ -12,8 +12,8 @@ import { AnnouncementBanner } from "@/components/AnnouncementBanner";
 const jakarta = Plus_Jakarta_Sans({subsets:['latin'],variable:'--font-sans',weight:['400','500','600','700']});
 
 export const metadata: Metadata = {
-  title: '53 ERP — Hardware & Tools SMB',
-  description: 'GST-ready ERP for Hardware & Tools Equipment SMBs',
+  title: 'Bizlyft — Business Management SMB',
+  description: 'GST-ready ERP for Business Management Equipment SMBs',
 };
 
 export default function RootLayout({
@@ -31,7 +31,7 @@ export default function RootLayout({
               <header className="flex h-12 shrink-0 items-center gap-2 border-b px-4">
                 <SidebarTrigger className="-ml-1" />
                 <Separator orientation="vertical" className="mr-2 h-4" />
-                <span className="text-sm text-muted-foreground">53 ERP</span>
+                <span className="text-sm text-muted-foreground">Bizlyft</span>
               </header>
               <main className="flex-1 p-6 max-w-7xl mx-auto w-full">
                 <AnnouncementBanner />

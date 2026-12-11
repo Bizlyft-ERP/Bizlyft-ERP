@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-const SECRET = process.env.AUTH_SECRET || '53-erp-local-dev-secret-change-in-prod';
+const SECRET = process.env.AUTH_SECRET || 'bizlyft-local-dev-secret-change-in-prod';
 const SESSION_COOKIE = 'erp_session';
 
 const SUPER_ADMIN_PATHS = [

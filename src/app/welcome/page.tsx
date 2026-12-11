@@ -14,8 +14,8 @@ export default function SplashPage() {
             <Wrench className="w-10 h-10" />
           </div>
           <div>
-            <h1 className="text-4xl font-bold tracking-tight text-[#1E3A5F]">53 ERP</h1>
-            <p className="text-lg text-[#1E3A5F]/60 mt-1">Hardware & Tools Business Management</p>
+            <h1 className="text-4xl font-bold tracking-tight text-[#1E3A5F]">Bizlyft</h1>
+            <p className="text-lg text-[#1E3A5F]/60 mt-1">Business Management Business Management</p>
           </div>
         </div>
 
@@ -80,7 +80,7 @@ export default function SplashPage() {
       {/* Footer */}
       <footer className="py-6 text-center border-t border-[#E2E8F0]">
         <p className="text-xs text-muted-foreground">
-          53 ERP · GST-ready · B2B & B2C · Multi-tenant SaaS for Hardware & Tools SMBs
+          Bizlyft · GST-ready · B2B & B2C · Multi-tenant SaaS for Business Management SMBs
         </p>
       </footer>
     </div>

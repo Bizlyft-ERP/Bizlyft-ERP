@@ -1,7 +1,7 @@
-# 53 ERP — Architecture & Multi-Tenancy
+# Bizlyft — Architecture & Multi-Tenancy
 
 ## Overview
-**53 ERP** is a GST-ready, multi-tenant SaaS ERP built for SMBs in the hardware & tools equipment business.
+**Bizlyft** is a GST-ready, multi-tenant SaaS ERP built for SMBs in the hardware & tools equipment business.
 
 ## Tech Stack
 - **Frontend**: Next.js (App Router), TypeScript, Tailwind CSS v4, shadcn/ui (Navy professional theme — `#1E3A5F` primary, Plus Jakarta Sans), Lucide Icons

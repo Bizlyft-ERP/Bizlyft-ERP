@@ -7,7 +7,7 @@ export function ThemeToggle() {
   const [dark, setDark] = useState(false);
 
   useEffect(() => {
-    const stored = localStorage.getItem('53erp-theme');
+    const stored = localStorage.getItem('bizlyft-theme');
     if (stored === 'dark' || (!stored && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
       setDark(true);
       document.documentElement.classList.add('dark');
@@ -18,7 +18,7 @@ export function ThemeToggle() {
     const next = !dark;
     setDark(next);
     document.documentElement.classList.toggle('dark', next);
-    localStorage.setItem('53erp-theme', next ? 'dark' : 'light');
+    localStorage.setItem('bizlyft-theme', next ? 'dark' : 'light');
   }
 
   return (

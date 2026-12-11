@@ -22,7 +22,7 @@ export function AnnouncementBanner() {
   const [dismissed, setDismissed] = useState<Set<string>>(new Set());
 
   useEffect(() => {
-    const stored = sessionStorage.getItem('53erp-dismissed-announcements');
+    const stored = sessionStorage.getItem('bizlyft-dismissed-announcements');
     if (stored) setDismissed(new Set(JSON.parse(stored)));
 
     fetch('/api/announcements')
@@ -35,7 +35,7 @@ export function AnnouncementBanner() {
     const next = new Set(dismissed);
     next.add(id);
     setDismissed(next);
-    sessionStorage.setItem('53erp-dismissed-announcements', JSON.stringify([...next]));
+    sessionStorage.setItem('bizlyft-dismissed-announcements', JSON.stringify([...next]));
   }
 
   const visible = announcements.filter((a) => !dismissed.has(a.id));

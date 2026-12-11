@@ -44,7 +44,7 @@
 
 ## [0.5.3] - 2026-12-11
 ### Added
-- **Splash Page** (`/welcome`): Full-screen landing page with 53 ERP branding, feature pills (GST Invoicing, Inventory, GSTR Reports, Multi-Tenant), and two login cards linking to Customer Login and Super Admin Login
+- **Splash Page** (`/welcome`): Full-screen landing page with Bizlyft branding, feature pills (GST Invoicing, Inventory, GSTR Reports, Multi-Tenant), and two login cards linking to Customer Login and Super Admin Login
 
 ## [0.5.2] - 2026-12-11
 ### Added

@@ -52,7 +52,7 @@ export function SuperAdminSidebar() {
                 <ShieldCheck className="size-4" />
               </div>
               <div className="grid flex-1 text-left leading-tight">
-                <span className="truncate text-sm font-semibold tracking-tight">53 ERP</span>
+                <span className="truncate text-sm font-semibold tracking-tight">Bizlyft</span>
                 <span className="truncate text-xs opacity-60">Super Admin</span>
               </div>
             </SidebarMenuButton>

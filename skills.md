@@ -1,4 +1,4 @@
-# 53 ERP — Installed Skills
+# Bizlyft — Installed Skills
 
 ## Ponytail (Lazy Senior Dev Mode)
 

@@ -1,4 +1,4 @@
-# 53 ERP — Purchase Module
+# Bizlyft — Purchase Module
 
 ## Dedicated Voucher Pages
 Each purchase voucher has its own dedicated route backed by the shared `PurchaseVoucherPage` component (`src/components/PurchaseVoucherPage.tsx`):

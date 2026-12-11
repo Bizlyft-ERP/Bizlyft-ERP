@@ -1,4 +1,4 @@
-# 53 ERP — Feature Checklist
+# Bizlyft — Feature Checklist
 
 > Last updated: 2026-12-11
 

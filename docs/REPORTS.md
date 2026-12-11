@@ -1,4 +1,4 @@
-# 53 ERP — Reports Module
+# Bizlyft — Reports Module
 
 ## GSTR-1 Summary (`/reports/gstr1`)
 - **Outward supplies** report grouped by GST rate slab.

@@ -1,4 +1,4 @@
-# 53 ERP — Masters Module
+# Bizlyft — Masters Module
 
 ## 1. Company Master (`/masters/company`)
 - **Model**: `Company`
