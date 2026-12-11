@@ -1,8 +1,12 @@
 import { NextResponse } from 'next/server';
 import { prisma as controlPrisma } from '@/lib/prisma';
 import { SESSION_COOKIE, signSession, hashPassword } from '@/lib/auth';
+import { rateLimit, getClientIp } from '@/lib/rate-limit';
 
 export async function POST(request: Request) {
+  const limited = rateLimit(`auth:customer:${getClientIp(request)}`);
+  if (limited) return limited;
+
   try {
     const { username, companyCode, password } = await request.json();
 

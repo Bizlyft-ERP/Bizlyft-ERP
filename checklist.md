@@ -178,7 +178,7 @@
 - [ ] Error monitoring (Sentry or similar)
 - [ ] Deployment (Vercel / Railway / Docker)
 - [ ] Backup & restore for tenant databases
-- [ ] Rate limiting on auth endpoints
+- [x] Rate limiting on auth endpoints — 10 attempts / 15 min per IP, 429 with Retry-After
 
 ---
 
@@ -195,5 +195,5 @@
 | Payments & Receipts | 0 | 7 |
 | Accounting & Ledger | 0 | 6 |
 | UI/UX & Design | 12 | 3 |
-| Infrastructure | 4 | 7 |
-| **Total** | **76** | **58** |
+| Infrastructure | 5 | 6 |
+| **Total** | **77** | **57** |

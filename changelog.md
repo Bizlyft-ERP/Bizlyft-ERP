@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.6.1] - 2026-12-11
+### Added
+- **Rate limiting on auth endpoints**: In-memory sliding window (10 attempts / 15 min per IP) on `/api/auth/customer`, `/api/auth/super-admin`, and `/api/auth/login`; returns 429 with Retry-After header
+
 ## [0.6.0] - 2026-12-11
 ### Added
 - **Dark mode toggle**: Navy-themed dark palette with localStorage persistence and system preference detection; toggle in sidebar footer

@@ -1,10 +1,14 @@
 import { NextResponse } from 'next/server';
 import { SESSION_COOKIE, signSession } from '@/lib/auth';
+import { rateLimit, getClientIp } from '@/lib/rate-limit';
 
 const SUPER_ADMIN_EMAIL = process.env.SUPER_ADMIN_EMAIL || 'admin@53erp.com';
 const SUPER_ADMIN_PASSWORD = process.env.SUPER_ADMIN_PASSWORD || 'admin123';
 
 export async function POST(request: Request) {
+  const limited = rateLimit(`auth:super-admin:${getClientIp(request)}`);
+  if (limited) return limited;
+
   try {
     const { email, password } = await request.json();
     if (email !== SUPER_ADMIN_EMAIL || password !== SUPER_ADMIN_PASSWORD) {
