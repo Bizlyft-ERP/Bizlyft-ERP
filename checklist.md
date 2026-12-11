@@ -22,6 +22,7 @@
 - [x] Tenant Dashboard (`/super-admin/dashboard`) — per-customer stats, invoice counts, DB size, days left
 - [x] Activity Log (`/super-admin/activity`) — login/document/tenant events with filters and pagination
 - [x] Announcement Banner — super-admin pushes notices to tenants, dismissible in layout
+- [x] Super-admin route protection — middleware + API guards + conditional sidebar (customers cannot access admin pages)
 - [ ] Password reset / forgot password flow
 - [ ] Role-based access within a tenant (admin vs staff vs read-only)
 - [ ] Tenant expiry auto-suspend (cron / scheduled check)
@@ -189,7 +190,7 @@
 
 | Category | Done | Pending |
 |----------|------|---------|
-| Multi-Tenant & Auth | 12 | 3 |
+| Multi-Tenant & Auth | 13 | 3 |
 | Masters | 15 | 10 |
 | Sales Flow | 15 | 9 |
 | Purchase Flow | 12 | 3 |
@@ -199,4 +200,4 @@
 | Accounting & Ledger | 0 | 6 |
 | UI/UX & Design | 12 | 3 |
 | Infrastructure | 5 | 6 |
-| **Total** | **84** | **53** |
+| **Total** | **85** | **53** |

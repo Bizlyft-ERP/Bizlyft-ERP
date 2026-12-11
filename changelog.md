@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.8.1] - 2026-12-11
+### Added
+- **Super-admin auth guards**: Middleware (`src/middleware.ts`) blocks customer access to admin pages and APIs; sidebar conditionally shows Admin nav group; `/api/auth/me` endpoint for session role checks
+
 ## [0.8.0] - 2026-12-11
 ### Added
 - **Tenant Dashboard** (`/super-admin/dashboard`): Per-customer stats — invoice count, items, ledgers, DB size, subscription days left
