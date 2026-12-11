@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { BarChart3, FileSpreadsheet } from 'lucide-react';
+import { BarChart3, FileSpreadsheet, Download } from 'lucide-react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -63,6 +64,15 @@ export default function GSTR1Page() {
             className="flex h-9 w-20 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs tabular-nums" />
           <Button variant="outline" onClick={() => loadReport(month, year)}>
             <BarChart3 className="w-3.5 h-3.5" /> Refresh
+          </Button>
+          <Button variant="default" onClick={() => {
+            const link = document.createElement('a');
+            link.href = `/api/reports/gstr1/export?month=${month}&year=${year}`;
+            link.download = `GSTR1_${String(month).padStart(2, '0')}${year}.json`;
+            link.click();
+            toast.success('GSTR-1 JSON exported');
+          }}>
+            <Download className="w-3.5 h-3.5" /> Export JSON
           </Button>
         </div>
       </div>

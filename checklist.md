@@ -122,10 +122,10 @@
 - [x] GSTR-1 Summary (`/reports/gstr1`) — outward supplies by GST rate, B2B/B2C split
 - [x] GSTR-3B Summary (`/reports/gstr3b`) — net liability (output − input tax)
 - [x] Credit Aging (`/reports/aging`) — customer/supplier tabs, 0–30/31–60/61–90/90+ buckets
-- [ ] GSTR-1 JSON export (for GST portal upload)
-- [ ] GSTR-2A/2B reconciliation
-- [ ] HSN-wise summary report
-- [ ] Monthly / quarterly tax summary
+- [x] GSTR-1 JSON export (for GST portal upload) — Export JSON button on GSTR-1 page
+- [x] GSTR-2A/2B reconciliation — supplier GSTIN match rate, ITC breakdown
+- [x] HSN-wise summary report — outward supplies grouped by HSN/SAC
+- [x] Monthly / quarterly tax summary — FY view with quarterly subtotals
 - [ ] E-filing status tracking
 
 ## 7. Payments & Receipts
@@ -191,9 +191,9 @@
 | Sales Flow | 15 | 9 |
 | Purchase Flow | 12 | 3 |
 | Inventory | 6 | 5 |
-| GST Reports | 3 | 5 |
+| GST Reports | 7 | 1 |
 | Payments & Receipts | 0 | 7 |
 | Accounting & Ledger | 0 | 6 |
 | UI/UX & Design | 12 | 3 |
 | Infrastructure | 5 | 6 |
-| **Total** | **77** | **57** |
+| **Total** | **81** | **53** |

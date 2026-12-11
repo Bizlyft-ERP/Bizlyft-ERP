@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0] - 2026-12-11
+### Added
+- **GSTR-1 JSON export**: Download GST portal-ready JSON with B2B, B2CS, and HSN sections from the GSTR-1 page
+- **GSTR-2A/2B reconciliation**: Purchase ITC reconciliation by supplier GSTIN with match rate progress bar
+- **HSN-wise summary report**: Outward supplies grouped by HSN/SAC code with quantity and tax breakdown
+- **Monthly/quarterly tax summary**: Financial year view with output tax, input tax (ITC), net payable per month and quarterly subtotals
+
 ## [0.6.1] - 2026-12-11
 ### Added
 - **Rate limiting on auth endpoints**: In-memory sliding window (10 attempts / 15 min per IP) on `/api/auth/customer`, `/api/auth/super-admin`, and `/api/auth/login`; returns 429 with Retry-After header

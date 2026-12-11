@@ -24,6 +24,9 @@ import {
   Clock,
   PackageSearch,
   LogOut,
+  FileSpreadsheet,
+  Calculator,
+  Scale,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import {
@@ -71,6 +74,9 @@ const inventoryNav = [
 const reportsNav = [
   { href: '/reports/gstr1', label: 'GSTR-1', icon: TrendingUp },
   { href: '/reports/gstr3b', label: 'GSTR-3B', icon: BarChart3 },
+  { href: '/reports/gstr2-recon', label: 'GSTR-2 Recon', icon: Scale },
+  { href: '/reports/hsn-summary', label: 'HSN Summary', icon: FileSpreadsheet },
+  { href: '/reports/tax-summary', label: 'Tax Summary', icon: Calculator },
   { href: '/reports/aging', label: 'Credit Aging', icon: Clock },
 ];
 
