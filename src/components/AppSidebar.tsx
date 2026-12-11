@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   Building2,
   Package,
@@ -23,6 +23,7 @@ import {
   TrendingUp,
   Clock,
   PackageSearch,
+  LogOut,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -93,6 +94,7 @@ const NAV_GROUPS = [
 
 export function AppSidebar() {
   const pathname = usePathname();
+  const router = useRouter();
 
   return (
     <Sidebar collapsible="icon" className="border-r-0">
@@ -139,9 +141,17 @@ export function AppSidebar() {
       </SidebarContent>
 
       <SidebarFooter className="border-t border-sidebar-border px-3 py-3">
-        <div className="text-[11px] opacity-40 group-data-[collapsible=icon]:hidden">
-          GST-ready &middot; B2B & B2C
-        </div>
+        <button
+          onClick={async () => {
+            await fetch('/api/auth/logout', { method: 'POST' });
+            router.push('/welcome');
+            router.refresh();
+          }}
+          className="flex items-center gap-2 w-full px-2 py-1.5 rounded-md text-xs opacity-60 hover:opacity-100 hover:bg-sidebar-accent transition-opacity group-data-[collapsible=icon]:justify-center"
+        >
+          <LogOut className="w-4 h-4" />
+          <span className="group-data-[collapsible=icon]:hidden">Logout</span>
+        </button>
       </SidebarFooter>
 
       <SidebarRail />

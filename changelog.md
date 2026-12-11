@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.5.4] - 2026-12-11
+### Added
+- **Logout** (`POST /api/auth/logout`): Clears session cookie and redirects to `/welcome`
+- **Logout button** in sidebar footer with LogOut icon
+
 ## [0.5.3] - 2026-12-11
 ### Added
 - **Splash Page** (`/welcome`): Full-screen landing page with 53 ERP branding, feature pills (GST Invoicing, Inventory, GSTR Reports, Multi-Tenant), and two login cards linking to Customer Login and Super Admin Login
