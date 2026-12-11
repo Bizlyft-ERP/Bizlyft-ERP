@@ -115,6 +115,7 @@
 - [x] Manual stock adjustment form (`StockAdjustmentForm.tsx`)
 - [x] Auto stock movements wired to vouchers (Invoice, GRN, Returns)
 - [x] Reverse movements on edit/delete
+- [x] Min / max stock alerts with notifications (`/inventory/alerts`) — Out of Stock, Low Stock, Overstock detection
 - [ ] Multiple warehouse / godown support
 - [ ] Warehouse-wise stock view
 - [ ] Stock transfer between warehouses
@@ -194,10 +195,10 @@
 | Masters | 15 | 10 |
 | Sales Flow | 15 | 9 |
 | Purchase Flow | 12 | 3 |
-| Inventory | 6 | 5 |
+| Inventory | 7 | 5 |
 | GST Reports | 7 | 1 |
 | Payments & Receipts | 0 | 7 |
 | Accounting & Ledger | 0 | 6 |
 | UI/UX & Design | 12 | 3 |
 | Infrastructure | 5 | 6 |
-| **Total** | **85** | **53** |
+| **Total** | **86** | **53** |

@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.9.0] - 2026-12-11
+### Added
+- **Stock Alerts** (`/inventory/alerts`): Min/max stock level monitoring with Out of Stock, Low Stock, and Overstock detection; clickable KPI filter cards; alert details table
+- **Max Stock Level**: New `maxStockLevel` field on Item model and form (0 = no max limit)
+
 ## [0.8.2] - 2026-12-11
 ### Changed
 - **Dedicated super-admin sidebar**: Admin pages now render their own sidebar with only admin nav (Portal, Tenant Stats, Activity Log, Announcements); customer-facing sidebar no longer shows any admin links
