@@ -1,6 +1,5 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -28,8 +27,6 @@ import {
   FileSpreadsheet,
   Calculator,
   Scale,
-  Activity,
-  Megaphone,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import {
@@ -88,11 +85,6 @@ const accessNav = [
   { href: '/super-admin', label: 'Super Admin', icon: ShieldCheck },
 ];
 
-const superAdminNav = [
-  { href: '/super-admin/dashboard', label: 'Tenant Stats', icon: BarChart3 },
-  { href: '/super-admin/activity', label: 'Activity Log', icon: Activity },
-  { href: '/super-admin/announcements', label: 'Announcements', icon: Megaphone },
-];
 
 function isActive(pathname: string, href: string) {
   if (href === '/') return pathname === '/';
@@ -103,14 +95,6 @@ function isActive(pathname: string, href: string) {
 export function AppSidebar() {
   const pathname = usePathname();
   const router = useRouter();
-  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
-
-  useEffect(() => {
-    fetch('/api/auth/me').then((r) => r.ok ? r.json() : null).then((s) => {
-      setIsSuperAdmin(s?.role === 'SUPER_ADMIN');
-    }).catch(() => {});
-  }, []);
-
   const navGroups = [
     { label: 'Masters', items: mastersNav },
     { label: 'Sales', items: salesNav },
@@ -118,7 +102,6 @@ export function AppSidebar() {
     { label: 'Inventory', items: inventoryNav },
     { label: 'Reports', items: reportsNav },
     { label: 'Access', items: accessNav },
-    ...(isSuperAdmin ? [{ label: 'Admin', items: superAdminNav }] : []),
   ];
 
   return (
