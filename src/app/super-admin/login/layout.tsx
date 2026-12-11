@@ -1,7 +1,3 @@
 export default function SuperAdminLoginLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="fixed inset-0 z-50 bg-[#F8FAFC]">
-      {children}
-    </div>
-  );
+  return <>{children}</>;
 }
