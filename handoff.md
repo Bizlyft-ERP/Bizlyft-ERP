@@ -21,6 +21,8 @@
    - Voucher conversion (`Convert →`) with partial/selective line-item quantity tracking
    - Pending Report (`/api/sales/pending`)
    - Edit & Delete (`/api/sales/[id]`)
+   - **Ledger-wise Rate Pickup**: Auto-fills last rate & discount per customer+item; F3 on Rate field opens historical rates popup (`/api/sales/last-rate`, `/api/sales/rate-history`)
+4. **UI Framework**: shadcn/ui with Apple HIG theme (oklch colors, Geist font, Radix/Base UI primitives)
 
 ## Next Modules to Build
 1. **Inventory & Warehouse Management** (stock balances, stock movements, reorder alerts)

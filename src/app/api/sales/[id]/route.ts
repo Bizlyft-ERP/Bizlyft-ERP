@@ -82,7 +82,7 @@ export async function PATCH(
 
     const updated = await db.$transaction(async (tx) => {
       await tx.salesDocumentItem.deleteMany({ where: { salesDocumentId: id } });
-      return tx.salesDocument.update({
+      const doc = await tx.salesDocument.update({
         where: { id },
         data: {
           billingChannel,
@@ -101,6 +101,20 @@ export async function PATCH(
         },
         include: { items: true },
       });
+
+      if (body.customerId) {
+        for (const item of computedItems) {
+          if (item.itemId) {
+            await tx.ledgerItemRate.upsert({
+              where: { ledgerId_itemId: { ledgerId: body.customerId, itemId: item.itemId } },
+              update: { rate: item.rate, discountPercent: item.discountPercent, voucherType: doc.docType, voucherId: doc.id },
+              create: { ledgerId: body.customerId, itemId: item.itemId, rate: item.rate, discountPercent: item.discountPercent, voucherType: doc.docType, voucherId: doc.id },
+            });
+          }
+        }
+      }
+
+      return doc;
     });
 
     return NextResponse.json(updated);

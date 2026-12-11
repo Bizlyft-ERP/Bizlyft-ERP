@@ -18,3 +18,8 @@
 - **Types (`LedgerType`)**: `CUSTOMER` (B2B & B2C), `SUPPLIER`, `GENERAL_LEDGER`.
 - **Fields**: `code`, `name`, `type`, `groupName`, `gstin`, `stateCode`, `stateName`, `phone`, `email`, `creditLimit`, `creditDays`, `openingBalance`, `openingBalanceType` (`DR` | `CR`).
 - **API**: `GET /api/ledgers?type=...`, `POST /api/ledgers`, `PATCH /api/ledgers/[id]`, `DELETE /api/ledgers/[id]`
+
+## 4. Ledger Item Rate (`LedgerItemRate`)
+- **Purpose**: Stores the last transacted rate & discount per ledger+item pair for automatic rate pickup in vouchers.
+- **Fields**: `ledgerId`, `itemId`, `rate`, `discountPercent`, `voucherType`, `voucherId`.
+- **Constraint**: `@@unique([ledgerId, itemId])` — single upsert per pair, lightweight on storage as transactions grow.

@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.3.0] - 2026-12-11
+### Added
+- **shadcn/ui Migration**: Migrated all pages and sidebar to shadcn/ui components with Apple HIG theme (oklch color system, Geist font).
+- **Ledger-wise Rate Pickup** (`LedgerItemRate` model):
+  - Auto-upserts last rate & discount per ledger+item on every voucher save (POST & PATCH).
+  - Auto-fills rate & discount when selecting items for a known customer, with History icon indicator.
+  - **F3 Rate History Popup**: Press F3 on the Rate field to view up to 20 historical rates from past vouchers for that customer+item. Click a row to apply.
+  - APIs: `GET /api/sales/last-rate`, `GET /api/sales/rate-history`.
+
 ## [0.2.0] - 2026-12-11
 ### Added
 - **Sales & GST Billing** (`/sales/*`, `/api/sales/*`):

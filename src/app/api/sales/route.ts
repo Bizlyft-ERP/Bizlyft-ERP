@@ -145,6 +145,19 @@ export async function POST(request: Request) {
         }
       }
 
+      // Upsert ledger-wise last rates for future pickup
+      if (body.customerId) {
+        for (const item of computedItems) {
+          if (item.itemId) {
+            await tx.ledgerItemRate.upsert({
+              where: { ledgerId_itemId: { ledgerId: body.customerId, itemId: item.itemId } },
+              update: { rate: item.rate, discountPercent: item.discountPercent, voucherType: docType, voucherId: doc.id },
+              create: { ledgerId: body.customerId, itemId: item.itemId, rate: item.rate, discountPercent: item.discountPercent, voucherType: docType, voucherId: doc.id },
+            });
+          }
+        }
+      }
+
       return doc;
     });
 

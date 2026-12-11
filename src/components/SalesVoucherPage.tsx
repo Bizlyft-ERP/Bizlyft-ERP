@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { FileText, Plus, Trash2, ArrowRightCircle, Clock, Pencil } from 'lucide-react';
+import { FileText, Plus, Trash2, ArrowRightCircle, Clock, Pencil, History } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -24,7 +24,7 @@ interface CustomerOption { id: string; name: string; gstin: string | null; state
 interface SalesDocItem { id: string; itemId: string | null; itemName: string; hsnCode: string; quantity: string; convertedQty: string; unit: string; rate: string; discountPercent: string; gstRate: string; }
 interface SalesDoc { id: string; docNumber: string; docType: DocType; billingChannel: Channel; docDate: string; customerId: string | null; customerName: string; customerPhone: string | null; customerGstin: string | null; isInterState: boolean; subtotal: string; cgstTotal: string; sgstTotal: string; igstTotal: string; grandTotal: string; items: SalesDocItem[]; }
 interface PendingRow { id: string; docNumber: string; customerName: string; itemName: string; unit: string; quantity: number; convertedQty: number; pendingQty: number; }
-interface LineItem { itemId: string; sourceItemId?: string; itemName: string; hsnCode: string; quantity: number; unit: string; rate: number; discountPercent: number; gstRate: number; }
+interface LineItem { itemId: string; sourceItemId?: string; itemName: string; hsnCode: string; quantity: number; unit: string; rate: number; discountPercent: number; gstRate: number; lastRate?: { rate: number; discountPercent: number; voucherType: string } | null; }
 
 export interface SalesVoucherPageProps {
   docType: DocType; title: string; subtitle: string;
@@ -56,6 +56,27 @@ export function SalesVoucherPage({ docType, title, subtitle, nextVoucher }: Sale
   const [lines, setLines] = useState<LineItem[]>([
     { itemId: '', itemName: '', hsnCode: '', quantity: 1, unit: 'PCS', rate: 0, discountPercent: 0, gstRate: 18 },
   ]);
+  const [rateHistory, setRateHistory] = useState<{ docNumber: string; docType: string; docDate: string; rate: number; discountPercent: number; quantity: number; unit: string }[]>([]);
+  const [rateHistoryIdx, setRateHistoryIdx] = useState<number | null>(null);
+  const [rateHistoryLoading, setRateHistoryLoading] = useState(false);
+
+  const openRateHistory = useCallback(async (idx: number) => {
+    const line = lines[idx];
+    if (!customerId || !line.itemId) return;
+    setRateHistoryIdx(idx);
+    setRateHistoryLoading(true);
+    try {
+      const res = await fetch(`/api/sales/rate-history?ledgerId=${customerId}&itemId=${line.itemId}`);
+      if (res.ok) setRateHistory(await res.json());
+      else setRateHistory([]);
+    } catch { setRateHistory([]); }
+    setRateHistoryLoading(false);
+  }, [lines, customerId]);
+
+  function applyHistoricalRate(idx: number, rate: number, discountPercent: number) {
+    setLines((prev) => prev.map((l, i) => i === idx ? { ...l, rate, discountPercent } : l));
+    setRateHistoryIdx(null);
+  }
 
   async function loadAll() {
     setLoading(true);
@@ -97,10 +118,29 @@ export function SalesVoucherPage({ docType, title, subtitle, nextVoucher }: Sale
     if (c) { setCustomerName(c.name); setCustomerPhone(c.phone || ''); setCustomerGstin(c.gstin || ''); if (companyStateCode && c.stateCode) setIsInterState(companyStateCode !== c.stateCode); }
   }
 
-  function handleSelectItem(idx: number, id: string) {
+  async function handleSelectItem(idx: number, id: string) {
     const item = items.find((x) => x.id === id);
     if (!item) return;
-    setLines((prev) => prev.map((line, i) => i === idx ? { ...line, itemId: item.id, itemName: item.name, hsnCode: item.hsnCode, unit: item.baseUnit, rate: Number(item.sellingPrice) || 0, gstRate: Number(item.gstSlab.rate) || 0 } : line));
+    const baseRate = Number(item.sellingPrice) || 0;
+    const baseGst = Number(item.gstSlab.rate) || 0;
+
+    let lastRate: LineItem['lastRate'] = null;
+    if (customerId) {
+      try {
+        const res = await fetch(`/api/sales/last-rate?ledgerId=${customerId}&itemId=${item.id}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.found) lastRate = { rate: data.rate, discountPercent: data.discountPercent, voucherType: data.voucherType };
+        }
+      } catch { /* ignore */ }
+    }
+
+    setLines((prev) => prev.map((line, i) => i === idx ? {
+      ...line, itemId: item.id, itemName: item.name, hsnCode: item.hsnCode, unit: item.baseUnit,
+      rate: lastRate ? lastRate.rate : baseRate,
+      discountPercent: lastRate ? lastRate.discountPercent : 0,
+      gstRate: baseGst, lastRate,
+    } : line));
   }
 
   const totals = lines.reduce((acc, l) => {
@@ -240,12 +280,67 @@ export function SalesVoucherPage({ docType, title, subtitle, nextVoucher }: Sale
                       {items.map((it) => <option key={it.id} value={it.id}>{it.sku} — {it.name}</option>)}
                     </select>
                     <Input type="number" min="0" value={line.quantity} onChange={(e) => setLines((prev) => prev.map((l, i) => (i === idx ? { ...l, quantity: Number(e.target.value) } : l)))} placeholder="Qty" className="col-span-2 tabular-nums" />
-                    <Input type="number" step="0.01" value={line.rate} onChange={(e) => setLines((prev) => prev.map((l, i) => (i === idx ? { ...l, rate: Number(e.target.value) } : l)))} placeholder="Rate ₹" className="col-span-2 tabular-nums" />
+                    <div className="col-span-2 relative">
+                      <Input type="number" step="0.01" value={line.rate}
+                        onChange={(e) => setLines((prev) => prev.map((l, i) => (i === idx ? { ...l, rate: Number(e.target.value) } : l)))}
+                        onKeyDown={(e) => { if (e.key === 'F3') { e.preventDefault(); openRateHistory(idx); } }}
+                        placeholder="Rate ₹" className="tabular-nums"
+                        title="F3 for rate history" />
+                      {rateHistoryIdx === idx && (
+                        <div className="absolute top-full left-0 mt-1 z-50 w-96 rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10">
+                          <div className="p-3 border-b">
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-2">
+                                <History className="w-4 h-4 text-primary" />
+                                <span className="text-sm font-semibold">Rate History — {line.itemName || 'Item'}</span>
+                              </div>
+                              <button type="button" onClick={() => setRateHistoryIdx(null)} className="text-xs text-muted-foreground hover:text-foreground">✕</button>
+                            </div>
+                            <p className="text-xs text-muted-foreground mt-1">Click a row to apply that rate & discount</p>
+                          </div>
+                          {rateHistoryLoading ? (
+                            <div className="p-6 text-center text-sm text-muted-foreground">Loading...</div>
+                          ) : rateHistory.length === 0 ? (
+                            <div className="p-6 text-center text-sm text-muted-foreground">No prior transactions for this customer + item.</div>
+                          ) : (
+                            <div className="max-h-64 overflow-y-auto">
+                              <Table>
+                                <TableHeader><TableRow>
+                                  <TableHead className="text-xs">Doc #</TableHead>
+                                  <TableHead className="text-xs">Date</TableHead>
+                                  <TableHead className="text-xs text-right">Rate</TableHead>
+                                  <TableHead className="text-xs text-right">Disc%</TableHead>
+                                  <TableHead className="text-xs text-right">Qty</TableHead>
+                                </TableRow></TableHeader>
+                                <TableBody>
+                                  {rateHistory.map((h, hIdx) => (
+                                    <TableRow key={hIdx} className="cursor-pointer hover:bg-primary/5" onClick={() => applyHistoricalRate(idx, h.rate, h.discountPercent)}>
+                                      <TableCell className="text-xs font-mono text-primary py-1.5">{h.docNumber}</TableCell>
+                                      <TableCell className="text-xs py-1.5">{new Date(h.docDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: '2-digit' })}</TableCell>
+                                      <TableCell className="text-xs text-right tabular-nums font-medium py-1.5">₹{h.rate.toFixed(2)}</TableCell>
+                                      <TableCell className="text-xs text-right tabular-nums py-1.5">{h.discountPercent}%</TableCell>
+                                      <TableCell className="text-xs text-right tabular-nums text-muted-foreground py-1.5">{h.quantity} {h.unit}</TableCell>
+                                    </TableRow>
+                                  ))}
+                                </TableBody>
+                              </Table>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
                     <Input type="number" step="0.01" value={line.discountPercent} onChange={(e) => setLines((prev) => prev.map((l, i) => (i === idx ? { ...l, discountPercent: Number(e.target.value) } : l)))} placeholder="Disc %" className="col-span-2 tabular-nums" />
                     <div className="col-span-1 text-xs text-muted-foreground text-right tabular-nums">{line.gstRate}%</div>
-                    <Button type="button" variant="ghost" size="icon" className="col-span-1 h-9 w-9 text-muted-foreground hover:text-destructive" disabled={lines.length === 1} onClick={() => setLines((prev) => prev.filter((_, i) => i !== idx))}>
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
+                    <div className="col-span-1 flex items-center justify-end gap-0.5">
+                      {line.lastRate && (
+                        <span title={`Last rate from ${line.lastRate.voucherType.replace(/_/g, ' ')}: ₹${line.lastRate.rate} / ${line.lastRate.discountPercent}% disc`} className="text-primary">
+                          <History className="w-3.5 h-3.5" />
+                        </span>
+                      )}
+                      <Button type="button" variant="ghost" size="icon" className="h-9 w-9 text-muted-foreground hover:text-destructive" disabled={lines.length === 1} onClick={() => setLines((prev) => prev.filter((_, i) => i !== idx))}>
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
                   </div>
                 ))}
                 <button type="button" onClick={() => setLines((prev) => [...prev, { itemId: '', itemName: '', hsnCode: '', quantity: 1, unit: 'PCS', rate: 0, discountPercent: 0, gstRate: 18 }])} className="text-sm font-medium text-primary hover:underline">

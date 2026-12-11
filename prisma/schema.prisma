@@ -184,6 +184,21 @@ model SalesDocumentItem {
   lineTotal       Decimal
 }
 
+// 6. Ledger-wise Item Rate History (last rate pickup)
+model LedgerItemRate {
+  id              String   @id @default(cuid())
+  ledgerId        String
+  itemId          String
+  rate            Decimal
+  discountPercent Decimal  @default(0)
+  voucherType     String   // e.g. SALES_INVOICE, SALES_QUOTATION
+  voucherId       String
+  updatedAt       DateTime @updatedAt
+
+  @@unique([ledgerId, itemId])
+  @@index([ledgerId])
+}
+
 // 4. Multi-Tenant Control Plane (Super-Admin)
 enum SubscriptionPlan {
   MONTHLY

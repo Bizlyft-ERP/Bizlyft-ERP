@@ -4,7 +4,7 @@
 **53 ERP** is a GST-ready, multi-tenant SaaS ERP built for SMBs in the hardware & tools equipment business.
 
 ## Tech Stack
-- **Frontend**: Next.js (App Router), TypeScript, Tailwind CSS, Lucide Icons
+- **Frontend**: Next.js (App Router), TypeScript, Tailwind CSS v4, shadcn/ui (Apple HIG theme), Lucide Icons
 - **ORM**: Prisma ORM (v6)
 - **Database**:
   - **Local Dev**: SQLite (`prisma/dev.db` as Control Plane + `prisma/tenants/tenant_<CODE>.db` per customer)
