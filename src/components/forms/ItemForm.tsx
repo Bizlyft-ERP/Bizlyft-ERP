@@ -17,7 +17,7 @@ interface ItemFormProps {
   initialValues?: {
     sku: string; barcode: string; name: string; category: string; brand: string; hsnCode: string;
     gstSlabId: string; baseUnit: string; purchaseUnit: string; conversionFactor: string;
-    purchasePrice: string; sellingPrice: string; mrp: string; minStockLevel: string;
+    purchasePrice: string; sellingPrice: string; mrp: string; minStockLevel: string; maxStockLevel: string;
   };
   onSaved: () => void;
   onCancel: () => void;
@@ -26,7 +26,7 @@ interface ItemFormProps {
 const DEFAULT_VALUES = {
   sku: '', barcode: '', name: '', category: 'Power Tools', brand: '', hsnCode: '',
   gstSlabId: '', baseUnit: 'PCS', purchaseUnit: '', conversionFactor: '1',
-  purchasePrice: '', sellingPrice: '', mrp: '', minStockLevel: '5',
+  purchasePrice: '', sellingPrice: '', mrp: '', minStockLevel: '5', maxStockLevel: '0',
 };
 
 export function ItemForm({ slabs, editingId, initialValues, onSaved, onCancel }: ItemFormProps) {
@@ -85,7 +85,9 @@ export function ItemForm({ slabs, editingId, initialValues, onSaved, onCancel }:
             <FormField label="MRP (₹)" type="number" value={form.mrp} onChange={(v) => setForm({ ...form, mrp: v })}
               hint="Maximum retail price (for reference only)" />
             <FormField label="Min Stock Alert" type="number" value={form.minStockLevel} onChange={(v) => setForm({ ...form, minStockLevel: v })}
-              hint="Alert threshold — shows 'Low Stock' when below this" step="1" />
+              hint="Alert when stock falls below this level" step="1" />
+            <FormField label="Max Stock Alert" type="number" value={form.maxStockLevel} onChange={(v) => setForm({ ...form, maxStockLevel: v })}
+              hint="Alert when stock exceeds this level (0 = no max limit)" step="1" />
             <FormField label="Barcode" value={form.barcode} onChange={(v) => setForm({ ...form, barcode: v })}
               hint="EAN / UPC barcode for scanning" />
           </div>

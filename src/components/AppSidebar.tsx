@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
+  AlertTriangle,
   Building2,
   Package,
   BookOpen,
@@ -69,6 +70,7 @@ const purchaseNav = [
 const inventoryNav = [
   { href: '/inventory', label: 'Stock Overview', icon: Warehouse },
   { href: '/inventory/movements', label: 'Movements', icon: PackageSearch },
+  { href: '/inventory/alerts', label: 'Stock Alerts', icon: AlertTriangle },
 ];
 
 const reportsNav = [

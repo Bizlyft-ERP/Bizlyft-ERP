@@ -101,7 +101,7 @@ export default function ItemMasterPage() {
             brand: editingItem.brand || '', hsnCode: editingItem.hsnCode, gstSlabId: editingItem.gstSlab.id,
             baseUnit: editingItem.baseUnit, purchaseUnit: '', conversionFactor: '1',
             purchasePrice: editingItem.purchasePrice, sellingPrice: editingItem.sellingPrice,
-            mrp: '', minStockLevel: String(editingItem.minStockLevel),
+            mrp: '', minStockLevel: String(editingItem.minStockLevel), maxStockLevel: String(editingItem.maxStockLevel ?? 0),
           } : undefined}
           onSaved={() => { setShowItemForm(false); setEditingItem(null); loadData(); }}
           onCancel={() => { setShowItemForm(false); setEditingItem(null); }}
