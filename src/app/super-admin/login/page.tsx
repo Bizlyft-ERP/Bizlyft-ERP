@@ -3,6 +3,10 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ShieldCheck } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
 export default function SuperAdminLoginPage() {
   const router = useRouter();
@@ -22,71 +26,41 @@ export default function SuperAdminLoginPage() {
         body: JSON.stringify({ email, password }),
       });
       const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || 'Invalid credentials');
-        return;
-      }
+      if (!res.ok) { setError(data.error || 'Invalid credentials'); return; }
       router.push('/super-admin');
       router.refresh();
-    } finally {
-      setLoading(false);
-    }
+    } finally { setLoading(false); }
   }
 
   return (
     <div className="min-h-[80vh] flex items-center justify-center">
-      <div className="w-full max-w-md rounded-2xl bg-white border border-black/[0.08] p-8 shadow-sm space-y-6">
-        <div className="text-center space-y-2">
-          <div className="w-12 h-12 rounded-2xl bg-[#1D1D1F] text-white flex items-center justify-center mx-auto shadow-xs">
+      <Card className="w-full max-w-md">
+        <CardHeader className="text-center space-y-2 pb-2">
+          <div className="w-12 h-12 rounded-2xl bg-foreground text-background flex items-center justify-center mx-auto shadow-xs">
             <ShieldCheck className="w-5 h-5" />
           </div>
-          <h1 className="text-[22px] font-semibold tracking-tight text-[#1D1D1F]">
-            Super-Admin Access
-          </h1>
-          <p className="text-[13px] text-[#86868B]">
-            Provision customer databases &amp; manage subscriptions
-          </p>
-        </div>
-
-        {error && (
-          <div className="p-3 rounded-xl bg-[#FF3B30]/10 text-[#D70015] text-[13px] text-center">
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <label className="block space-y-1">
-            <span className="text-[12px] font-medium text-[#86868B]">Super-Admin Email</span>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              className="w-full px-3.5 py-2.5 rounded-xl border border-black/[0.12] bg-[#FBFBFD] text-[14px]"
-            />
-          </label>
-
-          <label className="block space-y-1">
-            <span className="text-[12px] font-medium text-[#86868B]">Password</span>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Default local: admin123"
-              required
-              className="w-full px-3.5 py-2.5 rounded-xl border border-black/[0.12] bg-[#FBFBFD] text-[14px]"
-            />
-          </label>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-2.5 rounded-xl bg-[#1D1D1F] text-white text-[14px] font-medium hover:bg-black disabled:opacity-50 transition-colors"
-          >
-            {loading ? 'Signing in...' : 'Sign In as Super-Admin'}
-          </button>
-        </form>
-      </div>
+          <h1 className="text-xl font-semibold tracking-tight">Super-Admin Access</h1>
+          <p className="text-sm text-muted-foreground">Provision customer databases &amp; manage subscriptions</p>
+        </CardHeader>
+        <CardContent>
+          {error && (
+            <div className="p-3 mb-4 rounded-lg bg-destructive/10 text-destructive text-sm text-center">{error}</div>
+          )}
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label className="text-xs">Super-Admin Email</Label>
+              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Password</Label>
+              <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Default local: admin123" required />
+            </div>
+            <Button type="submit" disabled={loading} variant="default" className="w-full bg-foreground text-background hover:bg-foreground/90">
+              {loading ? 'Signing in...' : 'Sign In as Super-Admin'}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
     </div>
   );
 }
