@@ -16,14 +16,14 @@
 2. **Masters** (forms extracted to `src/components/forms/` with help text on every field):
    - Company Master (`/masters/company`) → `CompanyForm.tsx`
    - Item Master & GST Slabs (`/masters/items`) → `ItemForm.tsx` + `GstSlabForm`
-   - Ledger Master (`/masters/ledgers`) → `LedgerForm.tsx`
+   - Ledger Master (`/masters/ledgers`) → `LedgerForm.tsx` — includes **Inter-State (IGST) checkbox** that auto-passes to Sales/Purchase vouchers
 3. **Sales Flow (B2B & B2C GST Billing)**:
    - Dedicated pages: `/sales/enquiry`, `/sales/quotation`, `/sales/proforma`, `/sales/challan`, `/sales/invoice`, `/sales/return`
    - Voucher conversion (`Convert →`) with partial/selective line-item quantity tracking
    - Pending Report (`/api/sales/pending`)
    - Edit & Delete (`/api/sales/[id]`)
    - **Ledger-wise Rate Pickup**: Auto-fills last rate & discount per customer+item; F3 on Rate field opens historical rates popup (`/api/sales/last-rate`, `/api/sales/rate-history`)
-4. **UI Framework**: shadcn/ui with Apple HIG theme (oklch colors, Geist font, Radix/Base UI primitives)
+4. **UI Framework**: shadcn/ui with Navy professional theme (`#1E3A5F` primary, Plus Jakarta Sans, Radix/Base UI primitives)
 5. **Purchase Flow (PO → GRN → Invoice → Return)**:
    - Dedicated pages: `/purchase/order`, `/purchase/grn`, `/purchase/invoice`, `/purchase/return`
    - Shared `PurchaseVoucherPage` component with supplier selection, F3 rate history, conversion flow, input GST

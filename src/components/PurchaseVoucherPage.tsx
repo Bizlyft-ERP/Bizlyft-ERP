@@ -17,7 +17,7 @@ export type PurchaseDocType =
   | 'PURCHASE_ORDER' | 'GOODS_RECEIPT_NOTE' | 'PURCHASE_INVOICE' | 'PURCHASE_RETURN';
 
 interface ItemOption { id: string; sku: string; name: string; hsnCode: string; baseUnit: string; purchasePrice: string; gstSlab: { rate: string }; }
-interface SupplierOption { id: string; name: string; gstin: string | null; stateCode: string | null; stateName: string | null; phone: string | null; }
+interface SupplierOption { id: string; name: string; gstin: string | null; stateCode: string | null; stateName: string | null; phone: string | null; isInterState: boolean; }
 interface PurchaseDocItem { id: string; itemId: string | null; itemName: string; hsnCode: string; quantity: string; convertedQty: string; unit: string; rate: string; discountPercent: string; gstRate: string; }
 interface PurchaseDoc { id: string; docNumber: string; docType: PurchaseDocType; docDate: string; supplierId: string | null; supplierName: string; supplierPhone: string | null; supplierGstin: string | null; isInterState: boolean; subtotal: string; cgstTotal: string; sgstTotal: string; igstTotal: string; grandTotal: string; items: PurchaseDocItem[]; }
 interface PendingRow { id: string; docNumber: string; supplierName: string; itemName: string; unit: string; quantity: number; convertedQty: number; pendingQty: number; }
@@ -111,7 +111,7 @@ export function PurchaseVoucherPage({ docType, title, subtitle, nextVoucher }: P
   function handleSelectSupplier(id: string) {
     setSupplierId(id);
     const s = suppliers.find((x) => x.id === id);
-    if (s) { setSupplierName(s.name); setSupplierPhone(s.phone || ''); setSupplierGstin(s.gstin || ''); if (companyStateCode && s.stateCode) setIsInterState(companyStateCode !== s.stateCode); }
+    if (s) { setSupplierName(s.name); setSupplierPhone(s.phone || ''); setSupplierGstin(s.gstin || ''); setIsInterState(s.isInterState); }
   }
 
   async function handleSelectItem(idx: number, id: string) {

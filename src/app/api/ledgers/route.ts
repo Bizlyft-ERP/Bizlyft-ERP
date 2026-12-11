@@ -71,6 +71,7 @@ export async function POST(request: Request) {
         creditDays: Number(creditDays) || 0,
         openingBalance: Number(openingBalance) || 0,
         openingBalanceType: openingBalanceType === 'CR' ? 'CR' : 'DR',
+        isInterState: Boolean(body.isInterState),
       },
     });
 

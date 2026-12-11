@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
 import { FormField } from '@/components/ui/form-field';
 
 interface LedgerFormProps {
@@ -12,6 +13,7 @@ interface LedgerFormProps {
     code: string; name: string; type: 'CUSTOMER' | 'SUPPLIER' | 'GENERAL_LEDGER';
     groupName: string; gstin: string; stateCode: string; stateName: string; phone: string; email: string;
     creditLimit: string; creditDays: string; openingBalance: string; openingBalanceType: 'DR' | 'CR';
+    isInterState: boolean;
   };
   onSaved: () => void;
   onCancel: () => void;
@@ -21,6 +23,7 @@ const DEFAULT_VALUES = {
   code: '', name: '', type: 'CUSTOMER' as const,
   groupName: 'Sundry Debtors', gstin: '', stateCode: '', stateName: '', phone: '', email: '',
   creditLimit: '0', creditDays: '30', openingBalance: '0', openingBalanceType: 'DR' as const,
+  isInterState: false,
 };
 
 export function LedgerForm({ editingId, initialValues, onSaved, onCancel }: LedgerFormProps) {
@@ -75,6 +78,13 @@ export function LedgerForm({ editingId, initialValues, onSaved, onCancel }: Ledg
               placeholder="27" hint="2-digit code — determines inter/intra-state GST" />
             <FormField label="State Name" value={form.stateName} onChange={(v) => setForm({ ...form, stateName: v })}
               placeholder="Maharashtra" hint="State of the customer or supplier" />
+            <div className="space-y-1.5 flex flex-col justify-center">
+              <div className="flex items-center gap-2">
+                <Checkbox id="isInterState" checked={form.isInterState} onCheckedChange={(v) => setForm({ ...form, isInterState: v === true })} />
+                <Label htmlFor="isInterState" className="text-sm">Inter-State (IGST)</Label>
+              </div>
+              <p className="text-[11px] text-muted-foreground leading-tight">Check if this party is in a different state — vouchers will use IGST instead of CGST+SGST</p>
+            </div>
             <FormField label="Phone" value={form.phone} onChange={(v) => setForm({ ...form, phone: v })}
               hint="Contact number for this account" />
             <FormField label="Credit Limit (₹)" type="number" value={form.creditLimit} onChange={(v) => setForm({ ...form, creditLimit: v })}

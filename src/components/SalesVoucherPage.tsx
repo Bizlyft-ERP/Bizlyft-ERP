@@ -20,7 +20,7 @@ export type DocType =
 type Channel = 'B2B' | 'B2C';
 
 interface ItemOption { id: string; sku: string; name: string; hsnCode: string; baseUnit: string; sellingPrice: string; gstSlab: { rate: string }; }
-interface CustomerOption { id: string; name: string; gstin: string | null; stateCode: string | null; stateName: string | null; phone: string | null; }
+interface CustomerOption { id: string; name: string; gstin: string | null; stateCode: string | null; stateName: string | null; phone: string | null; isInterState: boolean; }
 interface SalesDocItem { id: string; itemId: string | null; itemName: string; hsnCode: string; quantity: string; convertedQty: string; unit: string; rate: string; discountPercent: string; gstRate: string; }
 interface SalesDoc { id: string; docNumber: string; docType: DocType; billingChannel: Channel; docDate: string; customerId: string | null; customerName: string; customerPhone: string | null; customerGstin: string | null; isInterState: boolean; subtotal: string; cgstTotal: string; sgstTotal: string; igstTotal: string; grandTotal: string; items: SalesDocItem[]; }
 interface PendingRow { id: string; docNumber: string; customerName: string; itemName: string; unit: string; quantity: number; convertedQty: number; pendingQty: number; }
@@ -115,7 +115,7 @@ export function SalesVoucherPage({ docType, title, subtitle, nextVoucher }: Sale
   function handleSelectCustomer(id: string) {
     setCustomerId(id);
     const c = customers.find((x) => x.id === id);
-    if (c) { setCustomerName(c.name); setCustomerPhone(c.phone || ''); setCustomerGstin(c.gstin || ''); if (companyStateCode && c.stateCode) setIsInterState(companyStateCode !== c.stateCode); }
+    if (c) { setCustomerName(c.name); setCustomerPhone(c.phone || ''); setCustomerGstin(c.gstin || ''); setIsInterState(c.isInterState); }
   }
 
   async function handleSelectItem(idx: number, id: string) {

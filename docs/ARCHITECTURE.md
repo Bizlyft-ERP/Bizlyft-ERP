@@ -31,6 +31,6 @@
   - Provisions new isolated customer databases (`POST /api/super-admin/tenants`).
   - Toggles `ACTIVE` / `SUSPENDED` (`PATCH /api/super-admin/tenants`).
 - **Tenant Login (`/login`)**:
-  - Common login link accepting `username@COMPANYCODE` (or separate Company Code field) + Password (`POST /api/auth/login`).
+  - Common login link accepting `username@COMPANYCODE` (or separate Company Code field) + Password (`POST /api/auth/customer`).
   - Blocks login (`403`) if `status !== 'ACTIVE'`.
   - `getActiveDb()` in `src/lib/tenant-prisma.ts` verifies subscription status on every API request and routes queries to the tenant's isolated database.

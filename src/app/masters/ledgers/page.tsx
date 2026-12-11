@@ -17,6 +17,7 @@ interface Ledger {
   id: string; code: string; name: string; type: 'CUSTOMER' | 'SUPPLIER' | 'GENERAL_LEDGER';
   groupName: string; gstin: string | null; stateName: string | null; phone: string | null;
   creditLimit: string; openingBalance: string; openingBalanceType: 'DR' | 'CR';
+  isInterState: boolean;
 }
 
 const TABS: { key: LedgerFilter; label: string }[] = [
@@ -84,6 +85,7 @@ export default function LedgerMasterPage() {
             stateCode: '', stateName: editingLedger.stateName || '', phone: editingLedger.phone || '',
             email: '', creditLimit: editingLedger.creditLimit, creditDays: '30',
             openingBalance: editingLedger.openingBalance, openingBalanceType: editingLedger.openingBalanceType,
+            isInterState: editingLedger.isInterState,
           } : undefined}
           onSaved={() => { setShowForm(false); setEditingLedger(null); loadLedgers(filter); }}
           onCancel={() => { setShowForm(false); setEditingLedger(null); }}
@@ -105,7 +107,7 @@ export default function LedgerMasterPage() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Code</TableHead><TableHead>Account Name</TableHead><TableHead>Type</TableHead>
-                  <TableHead>Group</TableHead><TableHead>GSTIN</TableHead>
+                  <TableHead>Group</TableHead><TableHead>GSTIN</TableHead><TableHead>Supply</TableHead>
                   <TableHead className="text-right">Opening Bal.</TableHead><TableHead className="text-right">Action</TableHead>
                 </TableRow>
               </TableHeader>
@@ -117,6 +119,7 @@ export default function LedgerMasterPage() {
                     <TableCell><Badge variant="secondary">{l.type.replace('_', ' ')}</Badge></TableCell>
                     <TableCell className="text-muted-foreground">{l.groupName}</TableCell>
                     <TableCell className="font-mono text-xs text-muted-foreground">{l.gstin || '—'}</TableCell>
+                    <TableCell><Badge variant={l.isInterState ? 'default' : 'secondary'}>{l.isInterState ? 'Inter-State' : 'Intra-State'}</Badge></TableCell>
                     <TableCell className="text-right tabular-nums">₹{l.openingBalance} {l.openingBalanceType}</TableCell>
                     <TableCell className="text-right">
                       <div className="inline-flex items-center gap-1">

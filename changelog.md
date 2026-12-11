@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.5.2] - 2026-12-11
+### Added
+- **Inter-State/Intra-State flag on Ledger Master**: `isInterState` Boolean field on Ledger model with checkbox in LedgerForm
+- **Auto-pass to vouchers**: When a customer/supplier is selected in Sales or Purchase vouchers, the inter-state flag from the ledger auto-sets the IGST/CGST+SGST toggle
+- **Supply column in Ledger table**: Shows "Inter-State" or "Intra-State" badge per ledger
+
 ## [0.5.1] - 2026-12-11
 ### Added
 - **Customer Login Landing Page** (`/login`): Full-screen branded login with Company Code, Username, Password fields; password visibility toggle; links to Super Admin

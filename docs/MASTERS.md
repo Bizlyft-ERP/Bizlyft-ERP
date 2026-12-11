@@ -16,7 +16,7 @@
 ## 3. Ledger Master (`/masters/ledgers`)
 - **Model**: `Ledger`
 - **Types (`LedgerType`)**: `CUSTOMER` (B2B & B2C), `SUPPLIER`, `GENERAL_LEDGER`.
-- **Fields**: `code`, `name`, `type`, `groupName`, `gstin`, `stateCode`, `stateName`, `phone`, `email`, `creditLimit`, `creditDays`, `openingBalance`, `openingBalanceType` (`DR` | `CR`).
+- **Fields**: `code`, `name`, `type`, `groupName`, `gstin`, `stateCode`, `stateName`, `phone`, `email`, `creditLimit`, `creditDays`, `openingBalance`, `openingBalanceType` (`DR` | `CR`), `isInterState` (Boolean — when checked, vouchers auto-select IGST instead of CGST+SGST).
 - **API**: `GET /api/ledgers?type=...`, `POST /api/ledgers`, `PATCH /api/ledgers/[id]`, `DELETE /api/ledgers/[id]`
 
 ## 4. Ledger Item Rate (`LedgerItemRate`)
