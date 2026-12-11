@@ -1,0 +1,26 @@
+import { NextResponse } from 'next/server';
+import { SESSION_COOKIE, signSession } from '@/lib/auth';
+
+const SUPER_ADMIN_EMAIL = process.env.SUPER_ADMIN_EMAIL || 'admin@53erp.com';
+const SUPER_ADMIN_PASSWORD = process.env.SUPER_ADMIN_PASSWORD || 'admin123';
+
+export async function POST(request: Request) {
+  try {
+    const { email, password } = await request.json();
+    if (email !== SUPER_ADMIN_EMAIL || password !== SUPER_ADMIN_PASSWORD) {
+      return NextResponse.json({ error: 'Invalid super-admin credentials' }, { status: 401 });
+    }
+
+    const token = signSession({ role: 'SUPER_ADMIN', username: email });
+    const res = NextResponse.json({ ok: true, role: 'SUPER_ADMIN' });
+    res.cookies.set(SESSION_COOKIE, token, {
+      httpOnly: true,
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 60 * 60 * 24 * 7,
+    });
+    return res;
+  } catch {
+    return NextResponse.json({ error: 'Login failed' }, { status: 500 });
+  }
+}

@@ -1,0 +1,210 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// 1. Company Master
+model Company {
+  id                 String   @id @default(cuid())
+  name               String
+  legalName          String?
+  gstin              String   @unique
+  pan                String?
+  stateCode          String
+  stateName          String
+  address            String
+  city               String
+  pincode            String
+  phone              String?
+  email              String?
+  website            String?
+  bankName           String?
+  bankAccountNo      String?
+  bankIfsc           String?
+  invoicePrefix      String   @default("INV-")
+  financialYearStart Int      @default(4) // April
+  isDefault          Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+// 2. Item Master & GST Tax Slabs
+model GstTaxSlab {
+  id        String   @id @default(cuid())
+  name      String   @unique // e.g., "GST 18%"
+  rate      Decimal // 0, 5, 12, 18, 28
+  cgstRate  Decimal
+  sgstRate  Decimal
+  igstRate  Decimal
+  isActive  Boolean  @default(true)
+  items     Item[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Item {
+  id               String     @id @default(cuid())
+  sku              String     @unique
+  barcode          String?
+  name             String
+  description      String?
+  category         String
+  brand            String?
+  hsnCode          String
+  gstSlabId        String
+  gstSlab          GstTaxSlab @relation(fields: [gstSlabId], references: [id])
+  baseUnit         String     @default("PCS") // PCS, BOX, KG, MTR, SET
+  purchaseUnit     String?
+  conversionFactor Decimal    @default(1)
+  purchasePrice    Decimal
+  sellingPrice     Decimal
+  mrp              Decimal?
+  minStockLevel    Int        @default(0)
+  isActive         Boolean    @default(true)
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+
+  @@index([category])
+  @@index([hsnCode])
+}
+
+// 3. Ledger Master (Customers, Suppliers, General Ledger Accounts)
+enum LedgerType {
+  CUSTOMER
+  SUPPLIER
+  GENERAL_LEDGER
+}
+
+enum BalanceType {
+  DR
+  CR
+}
+
+model Ledger {
+  id                 String      @id @default(cuid())
+  code               String      @unique
+  name               String
+  type               LedgerType
+  groupName          String      // e.g., Sundry Debtors, Sundry Creditors, Sales, Purchases, Bank & Cash
+  gstin              String?
+  pan                String?
+  stateCode          String?
+  stateName          String?
+  address            String?
+  city               String?
+  pincode            String?
+  phone              String?
+  email              String?
+  creditLimit        Decimal     @default(0)
+  creditDays         Int         @default(0)
+  openingBalance     Decimal     @default(0)
+  openingBalanceType BalanceType @default(DR)
+  isActive           Boolean     @default(true)
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+
+  @@index([type])
+  @@index([groupName])
+}
+
+// 5. Sales & GST Billing (B2B & B2C)
+enum SalesDocumentType {
+  SALES_ENQUIRY
+  SALES_QUOTATION
+  PROFORMA_INVOICE
+  SALES_CHALLAN
+  SALES_INVOICE
+  SALES_RETURN
+}
+
+enum BillingChannel {
+  B2B
+  B2C
+}
+
+enum SalesStatus {
+  DRAFT
+  ISSUED
+  PAID
+  CANCELLED
+}
+
+model SalesDocument {
+  id                     String              @id @default(cuid())
+  docNumber              String              @unique
+  docType                SalesDocumentType
+  billingChannel         BillingChannel      @default(B2B)
+  docDate                DateTime            @default(now())
+  dueDate                DateTime?
+  customerId             String?
+  customerName           String
+  customerPhone          String?
+  customerGstin          String?
+  placeOfSupplyStateCode String?
+  placeOfSupplyStateName String?
+  isInterState           Boolean             @default(false)
+  subtotal               Decimal             @default(0)
+  cgstTotal              Decimal             @default(0)
+  sgstTotal              Decimal             @default(0)
+  igstTotal              Decimal             @default(0)
+  grandTotal             Decimal             @default(0)
+  notes                  String?
+  sourceDocId            String?
+  status                 SalesStatus         @default(ISSUED)
+  items                  SalesDocumentItem[]
+  createdAt              DateTime            @default(now())
+  updatedAt              DateTime            @updatedAt
+
+  @@index([docType])
+  @@index([billingChannel])
+}
+
+model SalesDocumentItem {
+  id              String        @id @default(cuid())
+  salesDocumentId String
+  salesDocument   SalesDocument @relation(fields: [salesDocumentId], references: [id], onDelete: Cascade)
+  itemId          String?
+  sourceItemId    String?
+  itemName        String
+  hsnCode         String
+  quantity        Decimal
+  convertedQty    Decimal       @default(0)
+  unit            String        @default("PCS")
+  rate            Decimal
+  discountPercent Decimal       @default(0)
+  taxableAmount   Decimal
+  gstRate         Decimal
+  cgstAmount      Decimal       @default(0)
+  sgstAmount      Decimal       @default(0)
+  igstAmount      Decimal       @default(0)
+  lineTotal       Decimal
+}
+
+// 4. Multi-Tenant Control Plane (Super-Admin)
+enum SubscriptionPlan {
+  MONTHLY
+  ANNUAL
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+model Tenant {
+  id           String             @id @default(cuid())
+  companyCode  String             @unique // Login suffix, e.g. APEX
+  companyName  String
+  databaseUrl  String             // e.g. file:./tenants/tenant_APEX.db
+  adminUser    String             // e.g. rahul
+  adminPass    String             // hashed password
+  plan         SubscriptionPlan   @default(MONTHLY)
+  status       SubscriptionStatus @default(ACTIVE)
+  expiresAt    DateTime?
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+}

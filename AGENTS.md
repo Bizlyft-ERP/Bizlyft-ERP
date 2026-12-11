@@ -15,3 +15,16 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+<!-- BEGIN:53-erp-agent-rules -->
+
+## 53 ERP — Project & Agent Guidelines
+
+- **Domain**: Multi-tenant, GST-ready ERP for Hardware & Tools Equipment SMBs (B2B & B2C billing; no POS; no tool rental/repair).
+- **Multi-Tenancy**:
+  - Control Plane (`Tenant` model in `prisma/schema.prisma`) manages `companyCode`, `databaseUrl`, `plan`, and `status` (`ACTIVE` | `SUSPENDED`).
+  - All tenant API routes MUST use `getActiveDb()` from `src/lib/tenant-prisma.ts` to enforce subscription status and route queries to the active tenant's database.
+- **UI Design**: Follow Apple Human Interface Guidelines (clean `#FBFBFD` canvas, translucent `#F5F5F7` sidebar, `#007AFF` accents, segmented controls, tabular numbers for currency/GST).
+- **Documentation**: Update `docs/` (`docs/ARCHITECTURE.md`, `docs/MASTERS.md`, `docs/SALES.md`, etc.), `memory.md`, `changelog.md`, and `handoff.md` on every code change or feature addition.
+
+<!-- END:53-erp-agent-rules -->

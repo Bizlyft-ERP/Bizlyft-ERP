@@ -1,69 +1,73 @@
-import Image from "next/image";
+import Link from 'next/link';
+import { Building2, Package, BookOpen, ArrowRight } from 'lucide-react';
 
-export default function Home() {
+const masters = [
+  {
+    title: 'Company Master',
+    description:
+      'Configure your business legal entity, GSTIN, state code, bank details, and invoice numbering.',
+    href: '/masters/company',
+    icon: Building2,
+    accent: 'bg-[#007AFF]/10 text-[#007AFF]',
+  },
+  {
+    title: 'Item Master & GST Slabs',
+    description:
+      'Manage hardware & tool SKUs, HSN codes, GST tax slabs (0–28%), multi-unit conversions, and pricing.',
+    href: '/masters/items',
+    icon: Package,
+    accent: 'bg-[#34C759]/10 text-[#248A3D]',
+  },
+  {
+    title: 'Ledger Master',
+    description:
+      'Unified directory for B2B/B2C Customers, Suppliers, and General Ledger accounts with credit limits.',
+    href: '/masters/ledgers',
+    icon: BookOpen,
+    accent: 'bg-[#AF52DE]/10 text-[#8944AB]',
+  },
+];
+
+export default function HomePage() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-[28px] font-semibold tracking-tight text-[#1D1D1F]">
+          Masters Overview
+        </h1>
+        <p className="text-[14px] text-[#86868B] mt-1">
+          Set up your core company, inventory catalog, GST slabs, and accounting ledgers.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        {masters.map((m) => {
+          const Icon = m.icon;
+          return (
+            <Link
+              key={m.href}
+              href={m.href}
+              className="group rounded-2xl bg-white border border-black/[0.08] p-6 shadow-xs hover:shadow-md hover:border-black/[0.15] transition-all flex flex-col justify-between"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+              <div>
+                <div className={`w-11 h-11 rounded-xl flex items-center justify-center mb-4 ${m.accent}`}>
+                  <Icon className="w-5 h-5" />
+                </div>
+                <h2 className="text-[17px] font-semibold text-[#1D1D1F] tracking-tight">
+                  {m.title}
+                </h2>
+                <p className="text-[13.5px] text-[#86868B] mt-2 leading-relaxed">
+                  {m.description}
+                </p>
+              </div>
+              <div className="mt-6 flex items-center gap-1.5 text-[13px] font-medium text-[#007AFF] group-hover:translate-x-0.5 transition-transform">
+                <span>Open {m.title}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </div>
+            </Link>
+          );
+        })}
+      </div>
     </div>
   );
 }
