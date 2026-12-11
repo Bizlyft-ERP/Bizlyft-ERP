@@ -11,9 +11,18 @@ import {
   ShieldCheck,
   LogIn,
   FileText,
+  ClipboardList,
+  FileCheck,
+  Receipt,
+  Truck,
+  ArrowLeftRight,
   ShoppingCart,
+  ClipboardCheck,
   Warehouse,
   BarChart3,
+  TrendingUp,
+  Clock,
+  PackageSearch,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -30,42 +39,42 @@ import {
 } from '@/components/ui/sidebar';
 
 const mastersNav = [
-  { href: '/', label: 'Overview', icon: LayoutDashboard },
-  { href: '/masters/company', label: 'Company Master', icon: Building2 },
-  { href: '/masters/items', label: 'Item Master & GST', icon: Package },
-  { href: '/masters/ledgers', label: 'Ledger Master', icon: BookOpen },
+  { href: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/masters/company', label: 'Company', icon: Building2 },
+  { href: '/masters/items', label: 'Items & GST', icon: Package },
+  { href: '/masters/ledgers', label: 'Ledgers', icon: BookOpen },
 ];
 
 const salesNav = [
-  { href: '/sales/enquiry', label: 'Sales Enquiry', icon: FileText },
-  { href: '/sales/quotation', label: 'Sales Quotation', icon: FileText },
-  { href: '/sales/proforma', label: 'Proforma Invoice', icon: FileText },
-  { href: '/sales/challan', label: 'Sales Challan', icon: FileText },
-  { href: '/sales/invoice', label: 'Sales Invoice', icon: FileText },
-  { href: '/sales/return', label: 'Sales Return', icon: FileText },
+  { href: '/sales/enquiry', label: 'Enquiry', icon: ClipboardList },
+  { href: '/sales/quotation', label: 'Quotation', icon: FileText },
+  { href: '/sales/proforma', label: 'Proforma', icon: FileCheck },
+  { href: '/sales/challan', label: 'Challan', icon: Truck },
+  { href: '/sales/invoice', label: 'Invoice', icon: Receipt },
+  { href: '/sales/return', label: 'Return', icon: ArrowLeftRight },
 ];
 
 const purchaseNav = [
-  { href: '/purchase/order', label: 'Purchase Order', icon: FileText },
-  { href: '/purchase/grn', label: 'Goods Receipt Note', icon: FileText },
-  { href: '/purchase/invoice', label: 'Purchase Invoice', icon: FileText },
-  { href: '/purchase/return', label: 'Purchase Return', icon: FileText },
+  { href: '/purchase/order', label: 'Order', icon: ShoppingCart },
+  { href: '/purchase/grn', label: 'GRN', icon: ClipboardCheck },
+  { href: '/purchase/invoice', label: 'Invoice', icon: Receipt },
+  { href: '/purchase/return', label: 'Return', icon: ArrowLeftRight },
 ];
 
 const inventoryNav = [
   { href: '/inventory', label: 'Stock Overview', icon: Warehouse },
-  { href: '/inventory/movements', label: 'Stock Movements', icon: Package },
+  { href: '/inventory/movements', label: 'Movements', icon: PackageSearch },
 ];
 
 const reportsNav = [
-  { href: '/reports/gstr1', label: 'GSTR-1 Summary', icon: BarChart3 },
-  { href: '/reports/gstr3b', label: 'GSTR-3B Summary', icon: BarChart3 },
-  { href: '/reports/aging', label: 'Credit Aging', icon: BarChart3 },
+  { href: '/reports/gstr1', label: 'GSTR-1', icon: TrendingUp },
+  { href: '/reports/gstr3b', label: 'GSTR-3B', icon: BarChart3 },
+  { href: '/reports/aging', label: 'Credit Aging', icon: Clock },
 ];
 
 const accessNav = [
   { href: '/login', label: 'Customer Login', icon: LogIn },
-  { href: '/super-admin', label: 'Super-Admin', icon: ShieldCheck },
+  { href: '/super-admin', label: 'Super Admin', icon: ShieldCheck },
 ];
 
 function isActive(pathname: string, href: string) {
@@ -73,21 +82,30 @@ function isActive(pathname: string, href: string) {
   return pathname.startsWith(href);
 }
 
+const NAV_GROUPS = [
+  { label: 'Masters', items: mastersNav },
+  { label: 'Sales', items: salesNav },
+  { label: 'Purchase', items: purchaseNav },
+  { label: 'Inventory', items: inventoryNav },
+  { label: 'Reports', items: reportsNav },
+  { label: 'Access', items: accessNav },
+];
+
 export function AppSidebar() {
   const pathname = usePathname();
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-sidebar-border">
+    <Sidebar collapsible="icon" className="border-r-0">
       <SidebarHeader className="border-b border-sidebar-border px-3 py-3">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" render={<Link href="/" />}>
-              <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
+              <div className="flex size-8 items-center justify-center rounded-lg bg-white/10 text-white font-semibold text-sm shadow-sm">
                 <Wrench className="size-4" />
               </div>
               <div className="grid flex-1 text-left leading-tight">
                 <span className="truncate text-sm font-semibold tracking-tight">53 ERP</span>
-                <span className="truncate text-xs text-muted-foreground">Hardware & Tools</span>
+                <span className="truncate text-xs opacity-60">Hardware & Tools</span>
               </div>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -95,130 +113,34 @@ export function AppSidebar() {
       </SidebarHeader>
 
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel>Masters</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {mastersNav.map((item) => (
-                <SidebarMenuItem key={item.href}>
-                  <SidebarMenuButton
-                    render={<Link href={item.href} />}
-                    isActive={isActive(pathname, item.href)}
-                    tooltip={item.label}
-                  >
-                    <item.icon />
-                    <span>{item.label}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        <SidebarGroup>
-          <SidebarGroupLabel>Sales Flow</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {salesNav.map((item) => (
-                <SidebarMenuItem key={item.href}>
-                  <SidebarMenuButton
-                    render={<Link href={item.href} />}
-                    isActive={isActive(pathname, item.href)}
-                    tooltip={item.label}
-                  >
-                    <item.icon />
-                    <span>{item.label}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        <SidebarGroup>
-          <SidebarGroupLabel>Purchase Flow</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {purchaseNav.map((item) => (
-                <SidebarMenuItem key={item.href}>
-                  <SidebarMenuButton
-                    render={<Link href={item.href} />}
-                    isActive={isActive(pathname, item.href)}
-                    tooltip={item.label}
-                  >
-                    <item.icon />
-                    <span>{item.label}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        <SidebarGroup>
-          <SidebarGroupLabel>Inventory</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {inventoryNav.map((item) => (
-                <SidebarMenuItem key={item.href}>
-                  <SidebarMenuButton
-                    render={<Link href={item.href} />}
-                    isActive={isActive(pathname, item.href)}
-                    tooltip={item.label}
-                  >
-                    <item.icon />
-                    <span>{item.label}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        <SidebarGroup>
-          <SidebarGroupLabel>Reports</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {reportsNav.map((item) => (
-                <SidebarMenuItem key={item.href}>
-                  <SidebarMenuButton
-                    render={<Link href={item.href} />}
-                    isActive={isActive(pathname, item.href)}
-                    tooltip={item.label}
-                  >
-                    <item.icon />
-                    <span>{item.label}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        <SidebarGroup>
-          <SidebarGroupLabel>Access</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {accessNav.map((item) => (
-                <SidebarMenuItem key={item.href}>
-                  <SidebarMenuButton
-                    render={<Link href={item.href} />}
-                    isActive={isActive(pathname, item.href)}
-                    tooltip={item.label}
-                  >
-                    <item.icon />
-                    <span>{item.label}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {NAV_GROUPS.map((group) => (
+          <SidebarGroup key={group.label}>
+            <SidebarGroupLabel className="text-[10px] uppercase tracking-widest opacity-50">
+              {group.label}
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {group.items.map((item) => (
+                  <SidebarMenuItem key={item.href}>
+                    <SidebarMenuButton
+                      render={<Link href={item.href} />}
+                      isActive={isActive(pathname, item.href)}
+                      tooltip={item.label}
+                    >
+                      <item.icon />
+                      <span>{item.label}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
       </SidebarContent>
 
       <SidebarFooter className="border-t border-sidebar-border px-3 py-3">
-        <div className="text-[11px] text-muted-foreground group-data-[collapsible=icon]:hidden">
-          GST-Ready • B2B & B2C
+        <div className="text-[11px] opacity-40 group-data-[collapsible=icon]:hidden">
+          GST-ready &middot; B2B & B2C
         </div>
       </SidebarFooter>
 

@@ -224,18 +224,22 @@ export function PurchaseVoucherPage({ docType, title, subtitle, nextVoucher }: P
                     <option value="">-- Choose Supplier --</option>
                     {suppliers.map((s) => <option key={s.id} value={s.id}>{s.name} {s.gstin ? `(${s.gstin})` : ''}</option>)}
                   </select>
+                  <p className="text-[11px] text-muted-foreground leading-tight">Pick from Ledger Master — auto-fills name, GSTIN & state</p>
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-xs">Supplier Name *</Label>
                   <Input value={supplierName} onChange={(e) => setSupplierName(e.target.value)} placeholder="Supplier / Vendor Name" required />
+                  <p className="text-[11px] text-muted-foreground leading-tight">Auto-filled from ledger selection</p>
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-xs">Phone</Label>
                   <Input value={supplierPhone} onChange={(e) => setSupplierPhone(e.target.value)} />
+                  <p className="text-[11px] text-muted-foreground leading-tight">Supplier contact number</p>
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-xs">Supplier GSTIN</Label>
                   <Input value={supplierGstin} onChange={(e) => setSupplierGstin(e.target.value.toUpperCase())} className="font-mono" />
+                  <p className="text-[11px] text-muted-foreground leading-tight">15-digit GSTIN — needed for input tax credit</p>
                 </div>
               </div>
 
@@ -249,11 +253,25 @@ export function PurchaseVoucherPage({ docType, title, subtitle, nextVoucher }: P
 
               <div className="flex items-center gap-2">
                 <Checkbox id="interstate-purchase" checked={isInterState} onCheckedChange={(v) => setIsInterState(v === true)} />
-                <Label htmlFor="interstate-purchase" className="text-sm">Inter-State Supply (IGST) — uncheck for Intra-State (CGST + SGST)</Label>
+                <div>
+                  <Label htmlFor="interstate-purchase" className="text-sm">Inter-State Supply (IGST)</Label>
+                  <p className="text-[11px] text-muted-foreground leading-tight">Check if supplier is in a different state — uses IGST instead of CGST+SGST</p>
+                </div>
               </div>
 
               <div className="space-y-2">
-                <Label className="text-xs font-semibold uppercase tracking-wider">Line Items</Label>
+                <div className="flex items-center gap-2">
+                  <Label className="text-xs font-semibold uppercase tracking-wider">Line Items</Label>
+                  <span className="text-[11px] text-muted-foreground">Press F3 on Rate field for price history</span>
+                </div>
+                <div className="grid grid-cols-12 gap-2 text-[11px] text-muted-foreground px-1">
+                  <span className="col-span-4">Item (from catalog)</span>
+                  <span className="col-span-2">Quantity</span>
+                  <span className="col-span-2">Rate per unit (₹)</span>
+                  <span className="col-span-2">Discount %</span>
+                  <span className="col-span-1 text-right">GST %</span>
+                  <span className="col-span-1"></span>
+                </div>
                 {lines.map((line, idx) => (
                   <div key={idx} className="grid grid-cols-12 gap-2 items-center">
                     <select value={line.itemId} onChange={(e) => handleSelectItem(idx, e.target.value)} className="col-span-4 flex h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs">

@@ -239,20 +239,24 @@ export function SalesVoucherPage({ docType, title, subtitle, nextVoucher }: Sale
                       <option value="">-- Choose Customer --</option>
                       {customers.map((c) => <option key={c.id} value={c.id}>{c.name} {c.gstin ? `(${c.gstin})` : ''}</option>)}
                     </select>
+                    <p className="text-[11px] text-muted-foreground leading-tight">Pick from Ledger Master — auto-fills name, GSTIN & state</p>
                   </div>
                 )}
                 <div className="space-y-1.5">
                   <Label className="text-xs">Customer Name *</Label>
                   <Input value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder={channel === 'B2C' ? 'Walk-in Customer' : 'Company / Contractor Name'} required={channel === 'B2B'} />
+                  <p className="text-[11px] text-muted-foreground leading-tight">{channel === 'B2C' ? 'Leave blank for Walk-in Customer' : 'Auto-filled from ledger selection'}</p>
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-xs">Phone</Label>
                   <Input value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} />
+                  <p className="text-[11px] text-muted-foreground leading-tight">Customer contact number</p>
                 </div>
                 {channel === 'B2B' && (
                   <div className="space-y-1.5">
                     <Label className="text-xs">Customer GSTIN</Label>
                     <Input value={customerGstin} onChange={(e) => setCustomerGstin(e.target.value.toUpperCase())} className="font-mono" />
+                    <p className="text-[11px] text-muted-foreground leading-tight">15-digit GSTIN — required for B2B GST filing</p>
                   </div>
                 )}
               </div>
@@ -268,11 +272,25 @@ export function SalesVoucherPage({ docType, title, subtitle, nextVoucher }: Sale
 
               <div className="flex items-center gap-2">
                 <Checkbox id="interstate" checked={isInterState} onCheckedChange={(v) => setIsInterState(v === true)} />
-                <Label htmlFor="interstate" className="text-sm">Inter-State Supply (IGST) — uncheck for Intra-State (CGST + SGST)</Label>
+                <div>
+                  <Label htmlFor="interstate" className="text-sm">Inter-State Supply (IGST)</Label>
+                  <p className="text-[11px] text-muted-foreground leading-tight">Check if customer is in a different state — uses IGST instead of CGST+SGST</p>
+                </div>
               </div>
 
               <div className="space-y-2">
-                <Label className="text-xs font-semibold uppercase tracking-wider">Line Items</Label>
+                <div className="flex items-center gap-2">
+                  <Label className="text-xs font-semibold uppercase tracking-wider">Line Items</Label>
+                  <span className="text-[11px] text-muted-foreground">Press F3 on Rate field for price history</span>
+                </div>
+                <div className="grid grid-cols-12 gap-2 text-[11px] text-muted-foreground px-1">
+                  <span className="col-span-4">Item (from catalog)</span>
+                  <span className="col-span-2">Quantity</span>
+                  <span className="col-span-2">Rate per unit (₹)</span>
+                  <span className="col-span-2">Discount %</span>
+                  <span className="col-span-1 text-right">GST %</span>
+                  <span className="col-span-1"></span>
+                </div>
                 {lines.map((line, idx) => (
                   <div key={idx} className="grid grid-cols-12 gap-2 items-center">
                     <select value={line.itemId} onChange={(e) => handleSelectItem(idx, e.target.value)} className="col-span-4 flex h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs">

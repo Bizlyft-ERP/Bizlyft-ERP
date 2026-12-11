@@ -1,0 +1,106 @@
+'use client';
+
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { FormField } from '@/components/ui/form-field';
+
+interface CompanyFormProps {
+  onSaved: () => void;
+  onCancel: () => void;
+}
+
+export function CompanyForm({ onSaved, onCancel }: CompanyFormProps) {
+  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [form, setForm] = useState({
+    name: '', legalName: '', gstin: '', pan: '', stateCode: '', stateName: '',
+    address: '', city: '', pincode: '', phone: '', email: '',
+    bankName: '', bankAccountNo: '', bankIfsc: '', invoicePrefix: 'INV-', isDefault: true,
+  });
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError('');
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/companies', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      const data = await res.json();
+      if (!res.ok) { setError(data.error || 'Failed to save company'); return; }
+      onSaved();
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex items-center justify-between">
+          <CardTitle>New Company</CardTitle>
+          <Button variant="ghost" size="sm" onClick={onCancel}>Cancel</Button>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={handleSubmit} className="space-y-5">
+          {error && (
+            <div className="p-3 rounded-lg bg-destructive/10 text-destructive text-sm">{error}</div>
+          )}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <FormField label="Trade Name *" value={form.name} onChange={(v) => setForm({ ...form, name: v })}
+              hint="Your business name as known to customers" required />
+            <FormField label="Legal Name" value={form.legalName} onChange={(v) => setForm({ ...form, legalName: v })}
+              hint="Registered name as per GST certificate" />
+            <FormField label="GSTIN *" value={form.gstin} onChange={(v) => setForm({ ...form, gstin: v })}
+              placeholder="27AABCU9603R1ZM" hint="15-digit GST Identification Number" required />
+            <FormField label="PAN" value={form.pan} onChange={(v) => setForm({ ...form, pan: v })}
+              hint="10-character Permanent Account Number" />
+            <FormField label="State Code *" value={form.stateCode} onChange={(v) => setForm({ ...form, stateCode: v })}
+              placeholder="27" hint="2-digit GST state code (e.g. 27 for Maharashtra)" required />
+            <FormField label="State Name *" value={form.stateName} onChange={(v) => setForm({ ...form, stateName: v })}
+              placeholder="Maharashtra" hint="Used for inter/intra-state GST calculation" required />
+            <FormField label="Address *" value={form.address} onChange={(v) => setForm({ ...form, address: v })}
+              hint="Registered office or principal place of business" required />
+            <FormField label="City *" value={form.city} onChange={(v) => setForm({ ...form, city: v })} required />
+            <FormField label="Pincode *" value={form.pincode} onChange={(v) => setForm({ ...form, pincode: v })}
+              hint="6-digit postal code" required />
+            <FormField label="Phone" value={form.phone} onChange={(v) => setForm({ ...form, phone: v })}
+              hint="Contact number for business enquiries" />
+            <FormField label="Email" type="email" value={form.email} onChange={(v) => setForm({ ...form, email: v })}
+              hint="Primary business email" />
+            <FormField label="Invoice Prefix" value={form.invoicePrefix} onChange={(v) => setForm({ ...form, invoicePrefix: v })}
+              hint="Prefix for auto-generated invoice numbers" />
+            <FormField label="Bank Name" value={form.bankName} onChange={(v) => setForm({ ...form, bankName: v })}
+              hint="Bank name printed on invoices for payments" />
+            <FormField label="Bank Account No." value={form.bankAccountNo} onChange={(v) => setForm({ ...form, bankAccountNo: v })}
+              hint="Current account number for receiving payments" />
+            <FormField label="Bank IFSC" value={form.bankIfsc} onChange={(v) => setForm({ ...form, bankIfsc: v })}
+              hint="11-character IFSC code of your bank branch" />
+          </div>
+          <div className="flex items-center gap-2">
+            <Checkbox
+              id="isDefault"
+              checked={form.isDefault}
+              onCheckedChange={(checked) => setForm({ ...form, isDefault: checked === true })}
+            />
+            <div>
+              <Label htmlFor="isDefault" className="text-sm">Set as default company</Label>
+              <p className="text-[11px] text-muted-foreground">Default company details auto-fill on new vouchers</p>
+            </div>
+          </div>
+          <div className="flex justify-end">
+            <Button type="submit" disabled={submitting}>
+              {submitting ? 'Saving...' : 'Save Company'}
+            </Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}

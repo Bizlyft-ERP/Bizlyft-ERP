@@ -3,25 +3,18 @@
 import { useEffect, useState } from 'react';
 import { ArrowUpCircle, ArrowDownCircle, RefreshCw, Plus, Package } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
+import { StockAdjustmentForm } from '@/components/forms/StockAdjustmentForm';
 
 interface ItemOption { id: string; sku: string; name: string; baseUnit: string; }
 interface Movement {
-  id: string;
-  itemId: string;
-  movementType: 'STOCK_IN' | 'STOCK_OUT' | 'ADJUSTMENT';
-  quantity: string;
-  reference: string;
-  referenceType: string;
-  notes: string | null;
-  createdAt: string;
+  id: string; itemId: string; movementType: 'STOCK_IN' | 'STOCK_OUT' | 'ADJUSTMENT';
+  quantity: string; reference: string; referenceType: string; notes: string | null; createdAt: string;
 }
 
 const TYPE_BADGE: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline'; icon: typeof ArrowUpCircle }> = {
@@ -37,10 +30,6 @@ export default function StockMovementsPage() {
   const [showForm, setShowForm] = useState(false);
   const [filterType, setFilterType] = useState('ALL');
   const [filterItem, setFilterItem] = useState('');
-  const [adjItemId, setAdjItemId] = useState('');
-  const [adjQty, setAdjQty] = useState('');
-  const [adjNotes, setAdjNotes] = useState('');
-  const [error, setError] = useState('');
 
   async function loadData() {
     setLoading(true);
@@ -61,22 +50,6 @@ export default function StockMovementsPage() {
 
   const itemMap = new Map(items.map((i) => [i.id, i]));
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError('');
-    const qty = Number(adjQty);
-    if (!adjItemId || qty === 0) { setError('Select an item and enter a non-zero quantity.'); return; }
-    const res = await fetch('/api/inventory/movements', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ itemId: adjItemId, quantity: qty, notes: adjNotes }),
-    });
-    if (!res.ok) { const data = await res.json(); setError(data.error || 'Failed'); return; }
-    setShowForm(false);
-    setAdjItemId(''); setAdjQty(''); setAdjNotes('');
-    await loadData();
-  }
-
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -84,41 +57,19 @@ export default function StockMovementsPage() {
           <h1 className="text-2xl font-semibold tracking-tight">Stock Movements</h1>
           <p className="text-sm text-muted-foreground mt-0.5">Track all stock-in, stock-out, and manual adjustments.</p>
         </div>
-        <Button onClick={() => setShowForm(!showForm)}>
-          <Plus className="w-4 h-4" /> {showForm ? 'Cancel' : 'Manual Adjustment'}
-        </Button>
+        {!showForm && (
+          <Button onClick={() => setShowForm(true)}>
+            <Plus className="w-4 h-4" /> Manual Adjustment
+          </Button>
+        )}
       </div>
 
       {showForm && (
-        <Card>
-          <CardHeader><CardTitle>Manual Stock Adjustment</CardTitle></CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {error && <div className="p-3 rounded-lg bg-destructive/10 text-destructive text-sm">{error}</div>}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="space-y-1.5">
-                  <Label className="text-xs">Item *</Label>
-                  <select value={adjItemId} onChange={(e) => setAdjItemId(e.target.value)}
-                    className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs">
-                    <option value="">Select Item...</option>
-                    {items.map((it) => <option key={it.id} value={it.id}>{it.sku} — {it.name}</option>)}
-                  </select>
-                </div>
-                <div className="space-y-1.5">
-                  <Label className="text-xs">Quantity (+/-) *</Label>
-                  <Input type="number" value={adjQty} onChange={(e) => setAdjQty(e.target.value)}
-                    placeholder="e.g. +10 or -5" className="tabular-nums" />
-                </div>
-                <div className="space-y-1.5">
-                  <Label className="text-xs">Notes</Label>
-                  <Input value={adjNotes} onChange={(e) => setAdjNotes(e.target.value)}
-                    placeholder="Reason for adjustment" />
-                </div>
-              </div>
-              <Button type="submit">Save Adjustment</Button>
-            </form>
-          </CardContent>
-        </Card>
+        <StockAdjustmentForm
+          items={items}
+          onSaved={() => { setShowForm(false); loadData(); }}
+          onCancel={() => setShowForm(false)}
+        />
       )}
 
       <div className="flex flex-wrap items-center gap-3">
@@ -151,12 +102,8 @@ export default function StockMovementsPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Item</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead className="text-right">Quantity</TableHead>
-                  <TableHead>Reference</TableHead>
-                  <TableHead>Notes</TableHead>
+                  <TableHead>Date</TableHead><TableHead>Item</TableHead><TableHead>Type</TableHead>
+                  <TableHead className="text-right">Quantity</TableHead><TableHead>Reference</TableHead><TableHead>Notes</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -169,13 +116,9 @@ export default function StockMovementsPage() {
                       <TableCell className="text-sm tabular-nums">
                         {new Date(m.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: '2-digit' })}
                       </TableCell>
-                      <TableCell className="font-medium">
-                        {item ? `${item.sku} — ${item.name}` : m.itemId}
-                      </TableCell>
+                      <TableCell className="font-medium">{item ? `${item.sku} — ${item.name}` : m.itemId}</TableCell>
                       <TableCell>
-                        <Badge variant={badge.variant} className="gap-1">
-                          <Icon className="w-3 h-3" /> {badge.label}
-                        </Badge>
+                        <Badge variant={badge.variant} className="gap-1"><Icon className="w-3 h-3" /> {badge.label}</Badge>
                       </TableCell>
                       <TableCell className="text-right tabular-nums font-semibold">{Number(m.quantity)}</TableCell>
                       <TableCell className="font-mono text-xs text-primary">{m.reference}</TableCell>

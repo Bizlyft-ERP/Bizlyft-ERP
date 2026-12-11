@@ -2,6 +2,7 @@
 
 ## Current Status
 - **App**: Next.js (App Router) + TypeScript + Tailwind CSS + Prisma ORM (v6)
+- **Design System**: Navy palette (`#1E3A5F` primary, `#059669` accent, `#F8FAFC` bg), Plus Jakarta Sans, dense layout (8/10)
 - **Local Dev DB**: SQLite (`prisma/dev.db` as Control Plane + `prisma/tenants/tenant_<CODE>.db` per customer)
 - **Production Target**: Supabase PostgreSQL
 - **Dev Server**: `npm run dev` → `http://localhost:3000`
@@ -12,10 +13,10 @@
    - Super-Admin Portal: `/super-admin` (provision customer DBs, toggle `ACTIVE` / `SUSPENDED`)
    - Customer Login: `/login` (`username@COMPANYCODE` suffix)
    - Tenant DB Routing: `getActiveDb()` in `src/lib/tenant-prisma.ts`
-2. **Masters**:
-   - Company Master (`/masters/company`)
-   - Item Master & GST Slabs (`/masters/items`)
-   - Ledger Master (`/masters/ledgers` — Customers, Suppliers, General Ledger)
+2. **Masters** (forms extracted to `src/components/forms/` with help text on every field):
+   - Company Master (`/masters/company`) → `CompanyForm.tsx`
+   - Item Master & GST Slabs (`/masters/items`) → `ItemForm.tsx` + `GstSlabForm`
+   - Ledger Master (`/masters/ledgers`) → `LedgerForm.tsx`
 3. **Sales Flow (B2B & B2C GST Billing)**:
    - Dedicated pages: `/sales/enquiry`, `/sales/quotation`, `/sales/proforma`, `/sales/challan`, `/sales/invoice`, `/sales/return`
    - Voucher conversion (`Convert →`) with partial/selective line-item quantity tracking

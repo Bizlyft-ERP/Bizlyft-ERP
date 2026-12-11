@@ -3,13 +3,12 @@
 import { useEffect, useState } from 'react';
 import { Package, Plus, Percent, Pencil, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
+import { ItemForm, GstSlabForm } from '@/components/forms/ItemForm';
 
 interface GstSlab {
   id: string; name: string; rate: string; cgstRate: string; sgstRate: string; igstRate: string;
@@ -26,55 +25,23 @@ export default function ItemMasterPage() {
   const [slabs, setSlabs] = useState<GstSlab[]>([]);
   const [loading, setLoading] = useState(true);
   const [showItemForm, setShowItemForm] = useState(false);
-  const [editingItemId, setEditingItemId] = useState<string | null>(null);
+  const [editingItem, setEditingItem] = useState<Item | null>(null);
   const [showSlabForm, setShowSlabForm] = useState(false);
   const [error, setError] = useState('');
-
-  const [slabRate, setSlabRate] = useState('18');
-  const [itemForm, setItemForm] = useState({
-    sku: '', barcode: '', name: '', category: 'Power Tools', brand: '', hsnCode: '',
-    gstSlabId: '', baseUnit: 'PCS', purchaseUnit: '', conversionFactor: '1',
-    purchasePrice: '', sellingPrice: '', mrp: '', minStockLevel: '5',
-  });
 
   async function loadData() {
     setLoading(true);
     try {
       const [itemsRes, slabsRes] = await Promise.all([fetch('/api/items'), fetch('/api/gst-slabs')]);
       if (itemsRes.ok) setItems(await itemsRes.json());
-      if (slabsRes.ok) {
-        const s = await slabsRes.json();
-        setSlabs(s);
-        if (s.length > 0 && !itemForm.gstSlabId) setItemForm((prev) => ({ ...prev, gstSlabId: s[0].id }));
-      }
+      if (slabsRes.ok) setSlabs(await slabsRes.json());
     } finally { setLoading(false); }
   }
 
-  useEffect(() => { loadData(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
-
-  async function handleCreateSlab(e: React.FormEvent) {
-    e.preventDefault(); setError('');
-    const res = await fetch('/api/gst-slabs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rate: Number(slabRate) }) });
-    const data = await res.json();
-    if (!res.ok) { setError(data.error || 'Failed to create GST slab'); return; }
-    setShowSlabForm(false); await loadData();
-  }
-
-  async function handleCreateItem(e: React.FormEvent) {
-    e.preventDefault(); setError('');
-    const url = editingItemId ? `/api/items/${editingItemId}` : '/api/items';
-    const method = editingItemId ? 'PATCH' : 'POST';
-    const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(itemForm) });
-    const data = await res.json();
-    if (!res.ok) { setError(data.error || 'Failed to save item'); return; }
-    setShowItemForm(false); setEditingItemId(null);
-    setItemForm({ sku: '', barcode: '', name: '', category: 'Power Tools', brand: '', hsnCode: '', gstSlabId: slabs[0]?.id || '', baseUnit: 'PCS', purchaseUnit: '', conversionFactor: '1', purchasePrice: '', sellingPrice: '', mrp: '', minStockLevel: '5' });
-    await loadData();
-  }
+  useEffect(() => { loadData(); }, []);
 
   function handleEditItem(item: Item) {
-    setEditingItemId(item.id);
-    setItemForm({ sku: item.sku, barcode: '', name: item.name, category: item.category, brand: item.brand || '', hsnCode: item.hsnCode, gstSlabId: item.gstSlab.id, baseUnit: item.baseUnit, purchaseUnit: '', conversionFactor: '1', purchasePrice: item.purchasePrice, sellingPrice: item.sellingPrice, mrp: '', minStockLevel: String(item.minStockLevel) });
+    setEditingItem(item);
     setShowItemForm(true);
   }
 
@@ -92,12 +59,16 @@ export default function ItemMasterPage() {
           <p className="text-sm text-muted-foreground mt-0.5">Hardware &amp; tools catalog with HSN codes, GST tax %, and unit conversions.</p>
         </div>
         <div className="flex items-center gap-2.5">
-          <Button variant="outline" onClick={() => setShowSlabForm(!showSlabForm)}>
-            <Percent className="w-3.5 h-3.5" /> Add GST Slab
-          </Button>
-          <Button onClick={() => { setEditingItemId(null); setShowItemForm(!showItemForm); }}>
-            <Plus className="w-4 h-4" /> {showItemForm ? 'Cancel' : 'Add Item'}
-          </Button>
+          {!showSlabForm && (
+            <Button variant="outline" onClick={() => setShowSlabForm(true)}>
+              <Percent className="w-3.5 h-3.5" /> Add GST Slab
+            </Button>
+          )}
+          {!showItemForm && (
+            <Button onClick={() => { setEditingItem(null); setShowItemForm(true); }}>
+              <Plus className="w-4 h-4" /> Add Item
+            </Button>
+          )}
         </div>
       </div>
 
@@ -113,48 +84,26 @@ export default function ItemMasterPage() {
       </div>
 
       {showSlabForm && (
-        <Card>
-          <CardContent className="p-5">
-            <form onSubmit={handleCreateSlab} className="flex flex-wrap items-end gap-4">
-              <div className="space-y-1.5">
-                <Label className="text-xs">GST Rate (%) *</Label>
-                <Input type="number" step="0.01" value={slabRate} onChange={(e) => setSlabRate(e.target.value)} className="w-40" required />
-              </div>
-              <Button type="submit">Save GST Slab</Button>
-            </form>
-          </CardContent>
-        </Card>
+        <GstSlabForm
+          onSaved={() => { setShowSlabForm(false); loadData(); }}
+          onCancel={() => setShowSlabForm(false)}
+        />
       )}
 
       {showItemForm && (
-        <Card>
-          <CardHeader><CardTitle>{editingItemId ? 'Edit Hardware / Tool Item' : 'New Hardware / Tool Item'}</CardTitle></CardHeader>
-          <CardContent>
-            <form onSubmit={handleCreateItem} className="space-y-5">
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <FormField label="SKU *" value={itemForm.sku} onChange={(v) => setItemForm({ ...itemForm, sku: v })} placeholder="BOSCH-GSB-501" required />
-                <FormField label="Item Name *" value={itemForm.name} onChange={(v) => setItemForm({ ...itemForm, name: v })} placeholder="Bosch Impact Drill 500W" required />
-                <FormField label="Category *" value={itemForm.category} onChange={(v) => setItemForm({ ...itemForm, category: v })} required />
-                <FormField label="Brand" value={itemForm.brand} onChange={(v) => setItemForm({ ...itemForm, brand: v })} placeholder="Bosch / Makita / Stanley" />
-                <FormField label="HSN Code *" value={itemForm.hsnCode} onChange={(v) => setItemForm({ ...itemForm, hsnCode: v })} placeholder="8467" required />
-                <div className="space-y-1.5">
-                  <Label className="text-xs">GST Slab *</Label>
-                  <select value={itemForm.gstSlabId} onChange={(e) => setItemForm({ ...itemForm, gstSlabId: e.target.value })} required className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs">
-                    <option value="">Select GST %</option>
-                    {slabs.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-                  </select>
-                </div>
-                <FormField label="Base Unit *" value={itemForm.baseUnit} onChange={(v) => setItemForm({ ...itemForm, baseUnit: v })} placeholder="PCS / BOX / KG" required />
-                <FormField label="Purchase Price (₹) *" type="number" value={itemForm.purchasePrice} onChange={(v) => setItemForm({ ...itemForm, purchasePrice: v })} required />
-                <FormField label="Selling Price (₹) *" type="number" value={itemForm.sellingPrice} onChange={(v) => setItemForm({ ...itemForm, sellingPrice: v })} required />
-                <FormField label="MRP (₹)" type="number" value={itemForm.mrp} onChange={(v) => setItemForm({ ...itemForm, mrp: v })} />
-                <FormField label="Min Stock Alert" type="number" value={itemForm.minStockLevel} onChange={(v) => setItemForm({ ...itemForm, minStockLevel: v })} />
-                <FormField label="Barcode" value={itemForm.barcode} onChange={(v) => setItemForm({ ...itemForm, barcode: v })} />
-              </div>
-              <div className="flex justify-end"><Button type="submit">Save Item</Button></div>
-            </form>
-          </CardContent>
-        </Card>
+        <ItemForm
+          slabs={slabs}
+          editingId={editingItem?.id || null}
+          initialValues={editingItem ? {
+            sku: editingItem.sku, barcode: '', name: editingItem.name, category: editingItem.category,
+            brand: editingItem.brand || '', hsnCode: editingItem.hsnCode, gstSlabId: editingItem.gstSlab.id,
+            baseUnit: editingItem.baseUnit, purchaseUnit: '', conversionFactor: '1',
+            purchasePrice: editingItem.purchasePrice, sellingPrice: editingItem.sellingPrice,
+            mrp: '', minStockLevel: String(editingItem.minStockLevel),
+          } : undefined}
+          onSaved={() => { setShowItemForm(false); setEditingItem(null); loadData(); }}
+          onCancel={() => { setShowItemForm(false); setEditingItem(null); }}
+        />
       )}
 
       <Card>
@@ -171,13 +120,9 @@ export default function ItemMasterPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>SKU</TableHead>
-                  <TableHead>Item Name</TableHead>
-                  <TableHead>Category</TableHead>
-                  <TableHead>HSN</TableHead>
-                  <TableHead>GST %</TableHead>
-                  <TableHead className="text-right">Purchase (₹)</TableHead>
-                  <TableHead className="text-right">Selling (₹)</TableHead>
+                  <TableHead>SKU</TableHead><TableHead>Item Name</TableHead><TableHead>Category</TableHead>
+                  <TableHead>HSN</TableHead><TableHead>GST %</TableHead>
+                  <TableHead className="text-right">Purchase (₹)</TableHead><TableHead className="text-right">Selling (₹)</TableHead>
                   <TableHead className="text-right">Action</TableHead>
                 </TableRow>
               </TableHeader>
@@ -211,17 +156,6 @@ export default function ItemMasterPage() {
           )}
         </CardContent>
       </Card>
-    </div>
-  );
-}
-
-function FormField({ label, value, onChange, type = 'text', placeholder, required }: {
-  label: string; value: string; onChange: (v: string) => void; type?: string; placeholder?: string; required?: boolean;
-}) {
-  return (
-    <div className="space-y-1.5">
-      <Label className="text-xs">{label}</Label>
-      <Input type={type} step={type === 'number' ? '0.01' : undefined} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} required={required} />
     </div>
   );
 }

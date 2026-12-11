@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.5.1] - 2026-12-11
+### Added
+- **Customer Login Landing Page** (`/login`): Full-screen branded login with Company Code, Username, Password fields; password visibility toggle; links to Super Admin
+- **Super Admin Login Landing Page** (`/super-admin/login`): Redesigned full-screen login matching navy theme; links back to Customer Login
+- **Customer Auth API** (`/api/auth/customer`): Authenticates tenant users against control-plane DB with hashed password verification
+- Auth layout overlays (`login/layout.tsx`, `super-admin/login/layout.tsx`) for sidebar-free full-screen login experience
+
+## [0.5.0] - 2026-12-11
+### Changed
+- **Full UI/UX Redesign**: Replaced Apple HIG blue theme with professional navy/billing palette:
+  - **Primary**: `#1E3A5F` navy (was `#007AFF` blue)
+  - **Accent**: `#059669` green for success/paid states
+  - **Background**: `#F8FAFC` slate white
+  - **Typography**: Plus Jakarta Sans (was Geist/system fonts)
+- **Dark Navy Sidebar**: `#1E3A5F` background with white text, better icon differentiation per nav item
+- **Dashboard Overhaul**: New KPI dashboard with live stock counts, low-stock alerts, and quick-access cards (was just 3 master links)
+- **Design System**: Added `--color-success` and `--color-warning` CSS tokens; density 8/10, motion 3/10
+
+## [0.4.2] - 2026-12-11
+### Improved
+- **Form Extraction**: All master forms moved to dedicated files under `src/components/forms/` for maintainability:
+  - `CompanyForm.tsx`, `ItemForm.tsx` + `GstSlabForm`, `LedgerForm.tsx`, `StockAdjustmentForm.tsx`
+- **Shared FormField**: New `src/components/ui/form-field.tsx` with `hint` prop for consistent help text.
+- **Help Text**: Every form field now has descriptive help text — covers all masters, sales voucher, and purchase voucher fields including line item column headers, inter-state toggle, and customer/supplier selectors.
+
 ## [0.4.1] - 2026-12-11
 ### Added
 - **Auto Stock Movements**: Voucher saves now auto-create inventory movements inside the same transaction:
