@@ -199,6 +199,94 @@ model LedgerItemRate {
   @@index([ledgerId])
 }
 
+// 7. Purchase Module
+enum PurchaseDocumentType {
+  PURCHASE_ORDER
+  GOODS_RECEIPT_NOTE
+  PURCHASE_INVOICE
+  PURCHASE_RETURN
+}
+
+model PurchaseDocument {
+  id                     String               @id @default(cuid())
+  docNumber              String               @unique
+  docType                PurchaseDocumentType
+  docDate                DateTime             @default(now())
+  dueDate                DateTime?
+  supplierId             String?
+  supplierName           String
+  supplierPhone          String?
+  supplierGstin          String?
+  placeOfSupplyStateCode String?
+  placeOfSupplyStateName String?
+  isInterState           Boolean              @default(false)
+  subtotal               Decimal              @default(0)
+  cgstTotal              Decimal              @default(0)
+  sgstTotal              Decimal              @default(0)
+  igstTotal              Decimal              @default(0)
+  grandTotal             Decimal              @default(0)
+  notes                  String?
+  sourceDocId            String?
+  status                 String               @default("ISSUED")
+  items                  PurchaseDocumentItem[]
+  createdAt              DateTime             @default(now())
+  updatedAt              DateTime             @updatedAt
+
+  @@index([docType])
+}
+
+model PurchaseDocumentItem {
+  id                 String           @id @default(cuid())
+  purchaseDocumentId String
+  purchaseDocument   PurchaseDocument @relation(fields: [purchaseDocumentId], references: [id], onDelete: Cascade)
+  itemId             String?
+  sourceItemId       String?
+  itemName           String
+  hsnCode            String
+  quantity           Decimal
+  convertedQty       Decimal          @default(0)
+  unit               String           @default("PCS")
+  rate               Decimal
+  discountPercent    Decimal          @default(0)
+  taxableAmount      Decimal
+  gstRate            Decimal
+  cgstAmount         Decimal          @default(0)
+  sgstAmount         Decimal          @default(0)
+  igstAmount         Decimal          @default(0)
+  lineTotal          Decimal
+}
+
+// 8. Inventory & Stock Management
+enum MovementType {
+  STOCK_IN
+  STOCK_OUT
+  ADJUSTMENT
+}
+
+model StockMovement {
+  id            String       @id @default(cuid())
+  itemId        String
+  movementType  MovementType
+  quantity      Decimal
+  reference     String       // e.g. INV-0001, GRN-0001
+  referenceType String       // e.g. SALES_INVOICE, GOODS_RECEIPT_NOTE
+  referenceId   String
+  notes         String?
+  createdAt     DateTime     @default(now())
+
+  @@index([itemId])
+  @@index([referenceId])
+}
+
+model StockBalance {
+  id           String   @id @default(cuid())
+  itemId       String   @unique
+  currentStock Decimal  @default(0)
+  updatedAt    DateTime @updatedAt
+
+  @@index([itemId])
+}
+
 // 4. Multi-Tenant Control Plane (Super-Admin)
 enum SubscriptionPlan {
   MONTHLY

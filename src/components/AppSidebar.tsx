@@ -11,6 +11,9 @@ import {
   ShieldCheck,
   LogIn,
   FileText,
+  ShoppingCart,
+  Warehouse,
+  BarChart3,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -40,6 +43,24 @@ const salesNav = [
   { href: '/sales/challan', label: 'Sales Challan', icon: FileText },
   { href: '/sales/invoice', label: 'Sales Invoice', icon: FileText },
   { href: '/sales/return', label: 'Sales Return', icon: FileText },
+];
+
+const purchaseNav = [
+  { href: '/purchase/order', label: 'Purchase Order', icon: FileText },
+  { href: '/purchase/grn', label: 'Goods Receipt Note', icon: FileText },
+  { href: '/purchase/invoice', label: 'Purchase Invoice', icon: FileText },
+  { href: '/purchase/return', label: 'Purchase Return', icon: FileText },
+];
+
+const inventoryNav = [
+  { href: '/inventory', label: 'Stock Overview', icon: Warehouse },
+  { href: '/inventory/movements', label: 'Stock Movements', icon: Package },
+];
+
+const reportsNav = [
+  { href: '/reports/gstr1', label: 'GSTR-1 Summary', icon: BarChart3 },
+  { href: '/reports/gstr3b', label: 'GSTR-3B Summary', icon: BarChart3 },
+  { href: '/reports/aging', label: 'Credit Aging', icon: BarChart3 },
 ];
 
 const accessNav = [
@@ -99,6 +120,66 @@ export function AppSidebar() {
           <SidebarGroupContent>
             <SidebarMenu>
               {salesNav.map((item) => (
+                <SidebarMenuItem key={item.href}>
+                  <SidebarMenuButton
+                    render={<Link href={item.href} />}
+                    isActive={isActive(pathname, item.href)}
+                    tooltip={item.label}
+                  >
+                    <item.icon />
+                    <span>{item.label}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarGroup>
+          <SidebarGroupLabel>Purchase Flow</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {purchaseNav.map((item) => (
+                <SidebarMenuItem key={item.href}>
+                  <SidebarMenuButton
+                    render={<Link href={item.href} />}
+                    isActive={isActive(pathname, item.href)}
+                    tooltip={item.label}
+                  >
+                    <item.icon />
+                    <span>{item.label}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarGroup>
+          <SidebarGroupLabel>Inventory</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {inventoryNav.map((item) => (
+                <SidebarMenuItem key={item.href}>
+                  <SidebarMenuButton
+                    render={<Link href={item.href} />}
+                    isActive={isActive(pathname, item.href)}
+                    tooltip={item.label}
+                  >
+                    <item.icon />
+                    <span>{item.label}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarGroup>
+          <SidebarGroupLabel>Reports</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {reportsNav.map((item) => (
                 <SidebarMenuItem key={item.href}>
                   <SidebarMenuButton
                     render={<Link href={item.href} />}
