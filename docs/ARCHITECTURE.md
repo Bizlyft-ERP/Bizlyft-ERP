@@ -10,6 +10,16 @@
   - **Local Dev**: SQLite (`prisma/dev.db` as Control Plane + `prisma/tenants/tenant_<CODE>.db` per customer)
   - **Production Target**: Supabase PostgreSQL
 
+## Module Map
+| Module | Pages | API Routes |
+|--------|-------|------------|
+| Multi-Tenant Control | `/super-admin`, `/login` | `/api/auth/*`, `/api/super-admin/tenants` |
+| Masters | `/masters/company`, `/masters/items`, `/masters/ledgers` | `/api/companies`, `/api/items`, `/api/gst-slabs`, `/api/ledgers` |
+| Sales | `/sales/enquiry`, `/sales/quotation`, `/sales/proforma`, `/sales/challan`, `/sales/invoice`, `/sales/return` | `/api/sales`, `/api/sales/[id]`, `/api/sales/pending`, `/api/sales/last-rate`, `/api/sales/rate-history` |
+| Purchase | `/purchase/order`, `/purchase/grn`, `/purchase/invoice`, `/purchase/return` | `/api/purchase`, `/api/purchase/[id]`, `/api/purchase/pending`, `/api/purchase/last-rate`, `/api/purchase/rate-history` |
+| Inventory | `/inventory`, `/inventory/movements` | `/api/inventory`, `/api/inventory/movements` |
+| Reports | `/reports/gstr1`, `/reports/gstr3b`, `/reports/aging` | `/api/reports/gstr1`, `/api/reports/gstr3b`, `/api/reports/aging` |
+
 ## Multi-Tenant Control Plane
 - **Control Model (`Tenant` in `prisma/schema.prisma`)**:
   - `companyCode`: Unique login suffix (e.g., `APEX`).

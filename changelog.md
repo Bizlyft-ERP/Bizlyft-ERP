@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.4.0] - 2026-12-11
+### Added
+- **Purchase Module** (`/purchase/*`, `/api/purchase/*`):
+  - Dedicated pages: `/purchase/order` (PO), `/purchase/grn` (GRN), `/purchase/invoice`, `/purchase/return`.
+  - Shared `PurchaseVoucherPage` component mirroring sales with supplier selection, F3 rate history, and conversion flow (PO → GRN → Invoice).
+  - Input GST (CGST+SGST / IGST) calculation per line item.
+  - APIs: `GET/POST /api/purchase`, `PATCH/DELETE /api/purchase/[id]`, `GET /api/purchase/pending`, `GET /api/purchase/last-rate`, `GET /api/purchase/rate-history`.
+- **Inventory Module** (`/inventory/*`, `/api/inventory/*`):
+  - Stock Overview dashboard with Total Items, Total Stock Units, Low Stock Alerts stat cards.
+  - Stock Movements log with type/item filters and manual adjustment form.
+  - APIs: `GET /api/inventory`, `GET/POST /api/inventory/movements`.
+- **Reports Module** (`/reports/*`, `/api/reports/*`):
+  - GSTR-1 Summary: outward supplies by GST rate with B2B/B2C split.
+  - GSTR-3B Summary: net liability (output tax − input tax) with CGST/SGST/IGST breakdown.
+  - Credit Aging: customer/supplier outstanding in 0–30/31–60/61–90/90+ day color-coded buckets.
+  - APIs: `GET /api/reports/gstr1`, `GET /api/reports/gstr3b`, `GET /api/reports/aging`.
+- **Sidebar**: Added Purchase Flow, Inventory, and Reports navigation groups.
+- **Schema**: Added `PurchaseDocument`, `PurchaseDocumentItem`, `StockMovement`, `StockBalance` models.
+- **Documentation**: Added `docs/PURCHASE.md`, `docs/INVENTORY.md`, `docs/REPORTS.md`; updated `docs/ARCHITECTURE.md`, `docs/MASTERS.md`.
+
 ## [0.3.0] - 2026-12-11
 ### Added
 - **shadcn/ui Migration**: Migrated all pages and sidebar to shadcn/ui components with Apple HIG theme (oklch color system, Geist font).

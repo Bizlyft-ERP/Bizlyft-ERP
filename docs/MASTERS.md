@@ -23,3 +23,18 @@
 - **Purpose**: Stores the last transacted rate & discount per ledger+item pair for automatic rate pickup in vouchers.
 - **Fields**: `ledgerId`, `itemId`, `rate`, `discountPercent`, `voucherType`, `voucherId`.
 - **Constraint**: `@@unique([ledgerId, itemId])` — single upsert per pair, lightweight on storage as transactions grow.
+- **Used by**: Both Sales and Purchase modules — any voucher save with a ledger+item upserts this record.
+
+## 5. Stock Balance (`StockBalance`)
+- **Purpose**: Running stock total per item, updated on every stock movement.
+- **Fields**: `itemId`, `quantity`.
+- **Constraint**: `@@unique([itemId])` — one balance record per item.
+
+## 6. Stock Movement (`StockMovement`)
+- **Purpose**: Audit trail of all stock changes (in, out, adjustments).
+- **Fields**: `type` (`STOCK_IN` | `STOCK_OUT` | `ADJUSTMENT`), `itemId`, `quantity`, `reference`, `referenceId`.
+
+## 7. Purchase Document (`PurchaseDocument` / `PurchaseDocumentItem`)
+- **Purpose**: Mirrors `SalesDocument` for purchase vouchers (PO, GRN, Invoice, Return).
+- **Fields**: Same structure as sales — `docType`, `docNumber`, `supplierId`, `items[]`, `convertedFromId`, GST fields.
+- **Conversion**: PO → GRN → Invoice with `convertedQty` tracking, same pattern as sales.
