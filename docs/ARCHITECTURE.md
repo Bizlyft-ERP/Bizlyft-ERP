@@ -13,7 +13,7 @@
 ## Module Map
 | Module | Pages | API Routes |
 |--------|-------|------------|
-| Multi-Tenant Control | `/super-admin`, `/login` | `/api/auth/*`, `/api/super-admin/tenants` |
+| Multi-Tenant Control | `/welcome`, `/super-admin`, `/login` | `/api/auth/*`, `/api/super-admin/tenants` |
 | Masters | `/masters/company`, `/masters/items`, `/masters/ledgers` | `/api/companies`, `/api/items`, `/api/gst-slabs`, `/api/ledgers` |
 | Sales | `/sales/enquiry`, `/sales/quotation`, `/sales/proforma`, `/sales/challan`, `/sales/invoice`, `/sales/return` | `/api/sales`, `/api/sales/[id]`, `/api/sales/pending`, `/api/sales/last-rate`, `/api/sales/rate-history` |
 | Purchase | `/purchase/order`, `/purchase/grn`, `/purchase/invoice`, `/purchase/return` | `/api/purchase`, `/api/purchase/[id]`, `/api/purchase/pending`, `/api/purchase/last-rate`, `/api/purchase/rate-history` |

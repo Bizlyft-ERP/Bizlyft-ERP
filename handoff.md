@@ -9,6 +9,7 @@
 
 ## Completed Modules
 1. **Multi-Tenant SaaS & Subscription Control**:
+   - Splash Page: `/welcome` (default landing with Customer Login & Super Admin cards)
    - Super-Admin Login: `/super-admin/login` (default local: `admin@53erp.com` / `admin123`)
    - Super-Admin Portal: `/super-admin` (provision customer DBs, toggle `ACTIVE` / `SUSPENDED`)
    - Customer Login: `/login` (`username@COMPANYCODE` suffix)

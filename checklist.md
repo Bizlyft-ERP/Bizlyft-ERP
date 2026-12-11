@@ -13,6 +13,7 @@
 - [x] Control Plane DB (`Tenant` model with `companyCode`, `databaseUrl`, `plan`, `status`)
 - [x] Super-Admin Login (`/super-admin/login`) — full-screen landing page
 - [x] Super-Admin Portal (`/super-admin`) — provision customer DBs, toggle ACTIVE/SUSPENDED
+- [x] Splash Page (`/welcome`) — default landing with Customer Login & Super Admin cards
 - [x] Customer Login (`/login`) — full-screen landing page with Company Code + Username + Password
 - [x] Customer Auth API (`/api/auth/customer`) — validates against control-plane, hashed password
 - [x] Tenant DB Routing (`getActiveDb()`) — enforces subscription status per API request
@@ -185,7 +186,7 @@
 
 | Category | Done | Pending |
 |----------|------|---------|
-| Multi-Tenant & Auth | 7 | 4 |
+| Multi-Tenant & Auth | 8 | 4 |
 | Masters | 15 | 10 |
 | Sales Flow | 15 | 9 |
 | Purchase Flow | 12 | 3 |
@@ -195,4 +196,4 @@
 | Accounting & Ledger | 0 | 6 |
 | UI/UX & Design | 9 | 6 |
 | Infrastructure | 4 | 7 |
-| **Total** | **71** | **62** |
+| **Total** | **72** | **62** |
