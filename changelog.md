@@ -1,8 +1,13 @@
 # Changelog
 
+## [0.8.2] - 2026-12-11
+### Changed
+- **Dedicated super-admin sidebar**: Admin pages now render their own sidebar with only admin nav (Portal, Tenant Stats, Activity Log, Announcements); customer-facing sidebar no longer shows any admin links
+- **Super-admin layout**: Portal and login pages render full-screen without sidebar; admin sub-pages use dedicated sidebar with "Super Admin" header
+
 ## [0.8.1] - 2026-12-11
 ### Added
-- **Super-admin auth guards**: Middleware (`src/middleware.ts`) blocks customer access to admin pages and APIs; sidebar conditionally shows Admin nav group; `/api/auth/me` endpoint for session role checks
+- **Super-admin auth guards**: Middleware (`src/middleware.ts`) blocks customer access to admin pages and APIs; `/api/auth/me` endpoint for session role checks
 
 ## [0.8.0] - 2026-12-11
 ### Added

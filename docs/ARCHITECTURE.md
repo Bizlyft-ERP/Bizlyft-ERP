@@ -34,7 +34,10 @@
   - **Tenant Dashboard** (`/super-admin/dashboard`): per-customer stats (invoices, items, ledgers, DB size, subscription days left).
   - **Activity Log** (`/super-admin/activity`): tracks logins, document creation, tenant provisioning.
   - **Announcement Banner** (`/super-admin/announcements`): push notices to all or specific tenants; dismissible banners in main layout.
-- **Route Protection**: `src/middleware.ts` blocks non-super-admin access to all admin pages/APIs. Three layers: middleware + API-level `requireSuperAdmin()` + conditional sidebar rendering via `/api/auth/me`.
+- **Route Protection**: `src/middleware.ts` (Edge Runtime, Web Crypto API) blocks non-super-admin access to all admin pages/APIs. Three layers: middleware + API-level `requireSuperAdmin()` + dedicated `SuperAdminSidebar` component.
+  - Admin sub-pages use their own layout with `SuperAdminSidebar` (Portal, Tenant Stats, Activity Log, Announcements only).
+  - Portal and login pages render full-screen without any sidebar.
+  - Customer-facing `AppSidebar` contains no admin links.
 - **Tenant Login (`/login`)**:
   - Common login link accepting `username@COMPANYCODE` (or separate Company Code field) + Password (`POST /api/auth/customer`).
   - Blocks login (`403`) if `status !== 'ACTIVE'`.
