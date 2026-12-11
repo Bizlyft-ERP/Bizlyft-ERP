@@ -158,10 +158,10 @@
 - [x] Form help text on all fields
 - [x] Extracted forms to separate files for maintainability
 - [x] Full-screen auth pages (no sidebar on login)
-- [ ] Dark mode toggle
+- [x] Dark mode toggle — navy-themed dark palette with sidebar toggle, localStorage + system preference
 - [ ] Responsive mobile layout
-- [ ] Loading skeletons / spinner states
-- [ ] Toast notifications for save/delete actions
+- [x] Loading skeletons / spinner states — TableSkeleton & CardSkeleton components across all pages
+- [x] Toast notifications for save/delete actions — Sonner toasts on all forms and vouchers
 - [ ] Keyboard shortcuts (beyond F3)
 - [ ] Search / command palette
 
@@ -194,6 +194,6 @@
 | GST Reports | 3 | 5 |
 | Payments & Receipts | 0 | 7 |
 | Accounting & Ledger | 0 | 6 |
-| UI/UX & Design | 9 | 6 |
+| UI/UX & Design | 12 | 3 |
 | Infrastructure | 4 | 7 |
-| **Total** | **73** | **61** |
+| **Total** | **76** | **58** |

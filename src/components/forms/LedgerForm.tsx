@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -37,7 +38,8 @@ export function LedgerForm({ editingId, initialValues, onSaved, onCancel }: Ledg
     const method = editingId ? 'PATCH' : 'POST';
     const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) });
     const data = await res.json();
-    if (!res.ok) { setError(data.error || 'Failed to save ledger'); return; }
+    if (!res.ok) { setError(data.error || 'Failed to save ledger'); toast.error(data.error || 'Failed to save ledger'); return; }
+    toast.success(editingId ? 'Ledger updated' : 'Ledger created');
     onSaved();
   }
 

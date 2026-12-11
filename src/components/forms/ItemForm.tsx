@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -39,7 +40,8 @@ export function ItemForm({ slabs, editingId, initialValues, onSaved, onCancel }:
     const method = editingId ? 'PATCH' : 'POST';
     const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) });
     const data = await res.json();
-    if (!res.ok) { setError(data.error || 'Failed to save item'); return; }
+    if (!res.ok) { setError(data.error || 'Failed to save item'); toast.error(data.error || 'Failed to save item'); return; }
+    toast.success(editingId ? 'Item updated' : 'Item created');
     onSaved();
   }
 
@@ -108,7 +110,8 @@ export function GstSlabForm({ onSaved, onCancel }: GstSlabFormProps) {
     setError('');
     const res = await fetch('/api/gst-slabs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rate: Number(slabRate) }) });
     const data = await res.json();
-    if (!res.ok) { setError(data.error || 'Failed to create GST slab'); return; }
+    if (!res.ok) { setError(data.error || 'Failed to create GST slab'); toast.error(data.error || 'Failed to create GST slab'); return; }
+    toast.success('GST slab created');
     onSaved();
   }
 

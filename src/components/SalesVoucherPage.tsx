@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
+import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
 import { FileText, Plus, Trash2, ArrowRightCircle, Clock, Pencil, History } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -161,7 +162,8 @@ export function SalesVoucherPage({ docType, title, subtitle, nextVoucher }: Sale
       sourceDocId, items: lines.filter((l) => l.quantity > 0),
     }) });
     const data = await res.json();
-    if (!res.ok) { setError(data.error || 'Failed to save document'); return; }
+    if (!res.ok) { setError(data.error || 'Failed to save document'); toast.error(data.error || 'Failed to save document'); return; }
+    toast.success(editingId ? 'Document updated' : 'Document created');
     setShowForm(false); setEditingId(null); setSourceDocId(null);
     setCustomerId(''); setCustomerName(''); setCustomerPhone(''); setCustomerGstin('');
     setLines([{ itemId: '', itemName: '', hsnCode: '', quantity: 1, unit: 'PCS', rate: 0, discountPercent: 0, gstRate: 18 }]);
@@ -180,7 +182,7 @@ export function SalesVoucherPage({ docType, title, subtitle, nextVoucher }: Sale
   async function handleDelete(doc: SalesDoc) {
     if (!confirm(`Delete ${doc.docNumber}?`)) return;
     const res = await fetch(`/api/sales/${doc.id}`, { method: 'DELETE' });
-    if (res.ok) await loadAll();
+    if (res.ok) { toast.success('Document deleted'); await loadAll(); } else { toast.error('Failed to delete document'); }
   }
 
   function handleConvert(doc: SalesDoc) {

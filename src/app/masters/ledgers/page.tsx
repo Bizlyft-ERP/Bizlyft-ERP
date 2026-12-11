@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { BookOpen, Plus, Pencil, Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { TableSkeleton } from '@/components/TableSkeleton';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -53,7 +55,7 @@ export default function LedgerMasterPage() {
   async function handleDelete(l: Ledger) {
     if (!confirm(`Delete ledger ${l.name} (${l.code})?`)) return;
     const res = await fetch(`/api/ledgers/${l.id}`, { method: 'DELETE' });
-    if (res.ok) await loadLedgers(filter);
+    if (res.ok) { toast.success('Ledger deleted'); await loadLedgers(filter); } else { toast.error('Failed to delete ledger'); }
   }
 
   return (
@@ -95,7 +97,7 @@ export default function LedgerMasterPage() {
       <Card>
         <CardContent className="p-0">
           {loading ? (
-            <div className="p-8 text-center text-sm text-muted-foreground">Loading ledgers...</div>
+            <TableSkeleton rows={5} columns={6} />
           ) : ledgers.length === 0 ? (
             <div className="p-12 text-center space-y-2">
               <BookOpen className="w-8 h-8 text-muted-foreground mx-auto" />

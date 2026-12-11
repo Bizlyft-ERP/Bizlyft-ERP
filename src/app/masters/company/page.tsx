@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Building2, Plus, CheckCircle2 } from 'lucide-react';
+import { TableSkeleton } from '@/components/TableSkeleton';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -57,7 +58,7 @@ export default function CompanyMasterPage() {
       <Card>
         <CardContent className="p-0">
           {loading ? (
-            <div className="p-8 text-center text-sm text-muted-foreground">Loading companies...</div>
+            <TableSkeleton rows={3} columns={4} />
           ) : companies.length === 0 ? (
             <div className="p-12 text-center space-y-2">
               <Building2 className="w-8 h-8 text-muted-foreground mx-auto" />

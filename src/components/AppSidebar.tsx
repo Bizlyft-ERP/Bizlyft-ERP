@@ -25,6 +25,7 @@ import {
   PackageSearch,
   LogOut,
 } from 'lucide-react';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import {
   Sidebar,
   SidebarContent,
@@ -140,7 +141,8 @@ export function AppSidebar() {
         ))}
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-sidebar-border px-3 py-3">
+      <SidebarFooter className="border-t border-sidebar-border px-3 py-3 space-y-1">
+        <ThemeToggle />
         <button
           onClick={async () => {
             await fetch('/api/auth/logout', { method: 'POST' });

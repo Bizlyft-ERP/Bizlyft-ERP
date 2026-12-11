@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { CardSkeleton } from '@/components/CardSkeleton';
+import { TableSkeleton } from '@/components/TableSkeleton';
 import {
   TrendingUp,
   TrendingDown,
@@ -50,7 +52,7 @@ export default function DashboardPage() {
       </div>
 
       {/* KPI strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {loading ? <CardSkeleton count={4} /> : <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="border-l-4 border-l-[#1E3A5F]">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
@@ -114,7 +116,7 @@ export default function DashboardPage() {
             <div className="text-xs text-muted-foreground mt-2">Items below min level</div>
           </CardContent>
         </Card>
-      </div>
+      </div>}
 
       {/* Low stock alerts table */}
       {lowStockItems.length > 0 && (

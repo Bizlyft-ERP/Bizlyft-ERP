@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { Package, Plus, Percent, Pencil, Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { TableSkeleton } from '@/components/TableSkeleton';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -48,7 +50,7 @@ export default function ItemMasterPage() {
   async function handleDeleteItem(item: Item) {
     if (!confirm(`Delete item ${item.name} (${item.sku})?`)) return;
     const res = await fetch(`/api/items/${item.id}`, { method: 'DELETE' });
-    if (res.ok) await loadData();
+    if (res.ok) { toast.success('Item deleted'); await loadData(); } else { toast.error('Failed to delete item'); }
   }
 
   return (
@@ -109,7 +111,7 @@ export default function ItemMasterPage() {
       <Card>
         <CardContent className="p-0">
           {loading ? (
-            <div className="p-8 text-center text-sm text-muted-foreground">Loading items...</div>
+            <TableSkeleton rows={5} columns={6} />
           ) : items.length === 0 ? (
             <div className="p-12 text-center space-y-2">
               <Package className="w-8 h-8 text-muted-foreground mx-auto" />

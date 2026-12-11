@@ -1,8 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
 import { ShieldCheck, Plus, Database, Power } from 'lucide-react';
+import { TableSkeleton } from '@/components/TableSkeleton';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -40,7 +42,8 @@ export default function SuperAdminPortalPage() {
     e.preventDefault(); setError('');
     const res = await fetch('/api/super-admin/tenants', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) });
     const data = await res.json();
-    if (!res.ok) { setError(data.error || 'Failed to provision database'); return; }
+    if (!res.ok) { setError(data.error || 'Failed to provision database'); toast.error(data.error || 'Failed to provision database'); return; }
+    toast.success('Customer database provisioned');
     setShowForm(false); setForm({ companyName: '', companyCode: '', adminUser: '', adminPassword: '', plan: 'MONTHLY' });
     await loadTenants();
   }
@@ -48,7 +51,7 @@ export default function SuperAdminPortalPage() {
   async function toggleStatus(t: Tenant) {
     const nextStatus = t.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE';
     const res = await fetch('/api/super-admin/tenants', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: t.id, status: nextStatus }) });
-    if (res.ok) await loadTenants();
+    if (res.ok) { toast.success(`Tenant ${nextStatus.toLowerCase()}`); await loadTenants(); } else { toast.error('Failed to update tenant status'); }
   }
 
   return (
@@ -96,7 +99,7 @@ export default function SuperAdminPortalPage() {
       <Card>
         <CardContent className="p-0">
           {loading ? (
-            <div className="p-8 text-center text-sm text-muted-foreground">Loading customer databases...</div>
+            <TableSkeleton rows={3} columns={5} />
           ) : tenants.length === 0 ? (
             <div className="p-12 text-center space-y-2">
               <Database className="w-8 h-8 text-muted-foreground mx-auto" />

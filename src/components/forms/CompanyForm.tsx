@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -32,7 +33,8 @@ export function CompanyForm({ onSaved, onCancel }: CompanyFormProps) {
         body: JSON.stringify(form),
       });
       const data = await res.json();
-      if (!res.ok) { setError(data.error || 'Failed to save company'); return; }
+      if (!res.ok) { setError(data.error || 'Failed to save company'); toast.error(data.error || 'Failed to save company'); return; }
+      toast.success('Company saved');
       onSaved();
     } finally {
       setSubmitting(false);

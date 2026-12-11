@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -30,7 +31,8 @@ export function StockAdjustmentForm({ items, onSaved, onCancel }: StockAdjustmen
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ itemId: adjItemId, quantity: qty, notes: adjNotes }),
     });
-    if (!res.ok) { const data = await res.json(); setError(data.error || 'Failed'); return; }
+    if (!res.ok) { const data = await res.json(); setError(data.error || 'Failed'); toast.error(data.error || 'Adjustment failed'); return; }
+    toast.success('Stock adjusted');
     onSaved();
   }
 

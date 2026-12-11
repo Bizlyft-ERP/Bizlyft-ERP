@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.6.0] - 2026-12-11
+### Added
+- **Dark mode toggle**: Navy-themed dark palette with localStorage persistence and system preference detection; toggle in sidebar footer
+- **Loading skeletons**: Animated shimmer placeholders replace "Loading..." text on Dashboard, Items, Ledgers, Company, and Super Admin pages
+- **Toast notifications**: Sonner-powered success/error toasts on all save and delete actions across forms, vouchers, and tenant management
+
 ## [0.5.4] - 2026-12-11
 ### Added
 - **Logout** (`POST /api/auth/logout`): Clears session cookie and redirects to `/welcome`
