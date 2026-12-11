@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getActiveDb } from '@/lib/tenant-prisma';
 import { SalesDocumentType } from '@prisma/client';
+import { createStockMovements } from '@/lib/stock-movements';
 
 const PREFIX_MAP: Record<SalesDocumentType, string> = {
   SALES_ENQUIRY: 'ENQ-',
@@ -156,6 +157,16 @@ export async function POST(request: Request) {
             });
           }
         }
+      }
+
+      // Auto stock movements: Invoice → STOCK_OUT, Return → STOCK_IN
+      if (docType === 'SALES_INVOICE' || docType === 'SALES_RETURN') {
+        const moveType = docType === 'SALES_INVOICE' ? 'STOCK_OUT' : 'STOCK_IN';
+        await createStockMovements(
+          tx as unknown as Parameters<typeof createStockMovements>[0],
+          computedItems.map((i: { itemId: string | null; quantity: number; itemName: string }) => ({ itemId: i.itemId, quantity: i.quantity, itemName: i.itemName })),
+          moveType, docType, doc.id, docNumber,
+        );
       }
 
       return doc;

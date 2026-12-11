@@ -31,16 +31,16 @@
    - Stock Overview (`/inventory`): stat cards + items table with low-stock badges
    - Stock Movements (`/inventory/movements`): movement log + manual adjustment form
    - APIs: `/api/inventory`, `/api/inventory/movements`
-   - **Note**: Auto stock movements from sales/purchase vouchers not yet wired — manual adjustments only
+   - Auto stock movements wired: Invoice/GRN → STOCK_IN/OUT, with reverse on edit/delete
+   - Shared helper: `src/lib/stock-movements.ts`
 7. **GST Reports & Credit Aging**:
    - GSTR-1 (`/reports/gstr1`): outward supplies by GST rate, B2B/B2C split
    - GSTR-3B (`/reports/gstr3b`): net liability = output tax − input tax
    - Credit Aging (`/reports/aging`): customer/supplier tabs with 0–30/31–60/61–90/90+ day buckets
 
 ## Next Modules to Build
-1. **Wire Stock Movements** to sales/purchase vouchers (auto STOCK_OUT on Invoice, auto STOCK_IN on GRN)
-2. **Payment Receipts & Vouchers** (receipt against invoice, payment against purchase)
-3. **Supabase Migration** (switch `prisma/schema.prisma` provider to `postgresql` with Supabase `DATABASE_URL` & `DIRECT_URL`)
+1. **Payment Receipts & Vouchers** (receipt against invoice, payment against purchase)
+2. **Supabase Migration** (switch `prisma/schema.prisma` provider to `postgresql` with Supabase `DATABASE_URL` & `DIRECT_URL`)
 
 ## Documentation Policy
 Update `docs/`, `memory.md`, `changelog.md`, and `handoff.md` on every code change or feature addition.

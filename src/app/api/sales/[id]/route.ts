@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getActiveDb } from '@/lib/tenant-prisma';
+import { createStockMovements, reverseStockMovements } from '@/lib/stock-movements';
 
 export async function PATCH(
   request: Request,
@@ -114,6 +115,17 @@ export async function PATCH(
         }
       }
 
+      // Reverse old stock movements then re-create if invoice/return
+      await reverseStockMovements(tx as unknown as Parameters<typeof reverseStockMovements>[0], id);
+      if (doc.docType === 'SALES_INVOICE' || doc.docType === 'SALES_RETURN') {
+        const moveType = doc.docType === 'SALES_INVOICE' ? 'STOCK_OUT' : 'STOCK_IN';
+        await createStockMovements(
+          tx as unknown as Parameters<typeof createStockMovements>[0],
+          computedItems.map((i: { itemId: string | null; quantity: number; itemName: string }) => ({ itemId: i.itemId, quantity: i.quantity, itemName: i.itemName })),
+          moveType, doc.docType, doc.id, doc.docNumber,
+        );
+      }
+
       return doc;
     });
 
@@ -150,6 +162,9 @@ export async function DELETE(
           });
         }
       }
+
+      // Reverse stock movements before deleting
+      await reverseStockMovements(tx as unknown as Parameters<typeof reverseStockMovements>[0], id);
 
       await tx.salesDocument.delete({ where: { id } });
     });

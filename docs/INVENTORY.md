@@ -14,9 +14,16 @@
 - **StockMovement**: `type` (`STOCK_IN` | `STOCK_OUT` | `ADJUSTMENT`), `itemId`, `quantity`, `reference`, `referenceId`.
 - **StockBalance**: Running total per item (`@@unique([itemId])`), updated on every movement.
 
-## Current Limitations
-- Stock movements from sales/purchase vouchers are **not yet wired** — only manual adjustments create inventory entries.
-- Future: auto-create `STOCK_OUT` on Sales Invoice save, `STOCK_IN` on GRN/Purchase Invoice save.
+## Automatic Stock Movements
+Stock movements are auto-created inside the same transaction as voucher saves:
+- **Sales Invoice** → `STOCK_OUT` (reduces stock)
+- **Sales Return** → `STOCK_IN` (restores stock)
+- **GRN / Purchase Invoice** → `STOCK_IN` (increases stock)
+- **Purchase Return** → `STOCK_OUT` (reduces stock)
+- On **edit** (PATCH): old movements are reversed, new ones created
+- On **delete**: movements are reversed, stock balances restored
+- Helper: `src/lib/stock-movements.ts` — `createStockMovements()` and `reverseStockMovements()`
+- Manual adjustments remain available via `POST /api/inventory/movements`
 
 ## APIs
 - `GET /api/inventory` — stock balances with low-stock flag

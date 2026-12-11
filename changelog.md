@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.1] - 2026-12-11
+### Added
+- **Auto Stock Movements**: Voucher saves now auto-create inventory movements inside the same transaction:
+  - Sales Invoice → `STOCK_OUT`, Sales Return → `STOCK_IN`
+  - GRN / Purchase Invoice → `STOCK_IN`, Purchase Return → `STOCK_OUT`
+  - Edit (PATCH) reverses old movements and re-creates; Delete reverses movements and restores balances.
+- **Shared helper**: `src/lib/stock-movements.ts` with `createStockMovements()` and `reverseStockMovements()`.
+
 ## [0.4.0] - 2026-12-11
 ### Added
 - **Purchase Module** (`/purchase/*`, `/api/purchase/*`):

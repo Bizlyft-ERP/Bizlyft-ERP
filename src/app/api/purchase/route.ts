@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getActiveDb } from '@/lib/tenant-prisma';
 import { PurchaseDocumentType } from '@prisma/client';
+import { createStockMovements } from '@/lib/stock-movements';
 
 const PREFIX_MAP: Record<PurchaseDocumentType, string> = {
   PURCHASE_ORDER: 'PO-',
@@ -151,6 +152,16 @@ export async function POST(request: Request) {
             });
           }
         }
+      }
+
+      // Auto stock movements: GRN/Invoice → STOCK_IN, Return → STOCK_OUT
+      if (docType === 'GOODS_RECEIPT_NOTE' || docType === 'PURCHASE_INVOICE' || docType === 'PURCHASE_RETURN') {
+        const moveType = docType === 'PURCHASE_RETURN' ? 'STOCK_OUT' : 'STOCK_IN';
+        await createStockMovements(
+          tx as unknown as Parameters<typeof createStockMovements>[0],
+          computedItems.map((i: { itemId: string | null; quantity: number; itemName: string }) => ({ itemId: i.itemId, quantity: i.quantity, itemName: i.itemName })),
+          moveType, docType, doc.id, docNumber,
+        );
       }
 
       return doc;
