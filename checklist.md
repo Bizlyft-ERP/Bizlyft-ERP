@@ -19,6 +19,9 @@
 - [x] Tenant DB Routing (`getActiveDb()`) — enforces subscription status per API request
 - [x] Session management (JWT cookie, 7-day expiry)
 - [x] Logout / session destroy endpoint (`POST /api/auth/logout`) — clears cookie, redirects to `/welcome`
+- [x] Tenant Dashboard (`/super-admin/dashboard`) — per-customer stats, invoice counts, DB size, days left
+- [x] Activity Log (`/super-admin/activity`) — login/document/tenant events with filters and pagination
+- [x] Announcement Banner — super-admin pushes notices to tenants, dismissible in layout
 - [ ] Password reset / forgot password flow
 - [ ] Role-based access within a tenant (admin vs staff vs read-only)
 - [ ] Tenant expiry auto-suspend (cron / scheduled check)
@@ -186,7 +189,7 @@
 
 | Category | Done | Pending |
 |----------|------|---------|
-| Multi-Tenant & Auth | 9 | 3 |
+| Multi-Tenant & Auth | 12 | 3 |
 | Masters | 15 | 10 |
 | Sales Flow | 15 | 9 |
 | Purchase Flow | 12 | 3 |
@@ -196,4 +199,4 @@
 | Accounting & Ledger | 0 | 6 |
 | UI/UX & Design | 12 | 3 |
 | Infrastructure | 5 | 6 |
-| **Total** | **81** | **53** |
+| **Total** | **84** | **53** |

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma as controlPrisma } from '@/lib/prisma';
 import { SESSION_COOKIE, signSession, hashPassword } from '@/lib/auth';
 import { rateLimit, getClientIp } from '@/lib/rate-limit';
+import { logActivity } from '@/lib/activity-log';
 
 export async function POST(request: Request) {
   const limited = rateLimit(`auth:customer:${getClientIp(request)}`);
@@ -60,6 +61,7 @@ export async function POST(request: Request) {
       path: '/',
       maxAge: 60 * 60 * 24 * 7,
     });
+    logActivity({ tenantId: tenant.id, companyCode: companyCode.toUpperCase(), username, action: 'LOGIN', resource: 'CustomerAuth', ipAddress: getClientIp(request) });
     return res;
   } catch {
     return NextResponse.json({ error: 'Login failed' }, { status: 500 });

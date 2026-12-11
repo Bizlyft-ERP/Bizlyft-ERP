@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { prisma } from '@/lib/prisma';
 import { getSession, hashPassword } from '@/lib/auth';
+import { logActivity } from '@/lib/activity-log';
 
 async function requireSuperAdmin() {
   const session = await getSession();
@@ -91,6 +92,7 @@ export async function POST(request: Request) {
       },
     });
 
+    logActivity({ tenantId: tenant.id, companyCode, username: adminUser, action: 'CREATE_TENANT', resource: 'Tenant', resourceId: tenant.id, details: { companyName, plan } });
     return NextResponse.json(tenant, { status: 201 });
   } catch (error) {
     console.error('Create tenant error:', error);
@@ -118,6 +120,7 @@ export async function PATCH(request: Request) {
         plan: true,
       },
     });
+    logActivity({ tenantId: updated.id, companyCode: updated.companyCode, action: 'TOGGLE_TENANT', resource: 'Tenant', resourceId: updated.id, details: { status, companyName: updated.companyName } });
     return NextResponse.json(updated);
   } catch {
     return NextResponse.json({ error: 'Failed to update subscription status' }, { status: 500 });

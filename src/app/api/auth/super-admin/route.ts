@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { SESSION_COOKIE, signSession } from '@/lib/auth';
 import { rateLimit, getClientIp } from '@/lib/rate-limit';
+import { logActivity } from '@/lib/activity-log';
 
 const SUPER_ADMIN_EMAIL = process.env.SUPER_ADMIN_EMAIL || 'admin@53erp.com';
 const SUPER_ADMIN_PASSWORD = process.env.SUPER_ADMIN_PASSWORD || 'admin123';
@@ -23,6 +24,7 @@ export async function POST(request: Request) {
       path: '/',
       maxAge: 60 * 60 * 24 * 7,
     });
+    logActivity({ username: email, action: 'LOGIN', resource: 'SuperAdminAuth', ipAddress: getClientIp(request) });
     return res;
   } catch {
     return NextResponse.json({ error: 'Login failed' }, { status: 500 });

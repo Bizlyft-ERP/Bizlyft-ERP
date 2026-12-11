@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.8.0] - 2026-12-11
+### Added
+- **Tenant Dashboard** (`/super-admin/dashboard`): Per-customer stats — invoice count, items, ledgers, DB size, subscription days left
+- **Activity Log** (`/super-admin/activity`): Track logins, document creation, tenant provisioning across all tenants with filter and pagination
+- **Announcement Banner**: Super-admin creates notices (info/warning/maintenance/update) pushed to all or specific tenants; dismissible banners in main layout
+
 ## [0.7.0] - 2026-12-11
 ### Added
 - **GSTR-1 JSON export**: Download GST portal-ready JSON with B2B, B2CS, and HSN sections from the GSTR-1 page

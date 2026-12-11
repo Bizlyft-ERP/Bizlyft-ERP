@@ -27,6 +27,8 @@ import {
   FileSpreadsheet,
   Calculator,
   Scale,
+  Activity,
+  Megaphone,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import {
@@ -83,6 +85,9 @@ const reportsNav = [
 const accessNav = [
   { href: '/login', label: 'Customer Login', icon: LogIn },
   { href: '/super-admin', label: 'Super Admin', icon: ShieldCheck },
+  { href: '/super-admin/dashboard', label: 'Tenant Stats', icon: BarChart3 },
+  { href: '/super-admin/activity', label: 'Activity Log', icon: Activity },
+  { href: '/super-admin/announcements', label: 'Announcements', icon: Megaphone },
 ];
 
 function isActive(pathname: string, href: string) {

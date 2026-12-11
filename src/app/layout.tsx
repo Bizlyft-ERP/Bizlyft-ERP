@@ -7,6 +7,7 @@ import { Separator } from '@/components/ui/separator';
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/sonner";
+import { AnnouncementBanner } from "@/components/AnnouncementBanner";
 
 const jakarta = Plus_Jakarta_Sans({subsets:['latin'],variable:'--font-sans',weight:['400','500','600','700']});
 
@@ -33,6 +34,7 @@ export default function RootLayout({
                 <span className="text-sm text-muted-foreground">53 ERP</span>
               </header>
               <main className="flex-1 p-6 max-w-7xl mx-auto w-full">
+                <AnnouncementBanner />
                 {children}
               </main>
             </SidebarInset>

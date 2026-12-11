@@ -312,3 +312,36 @@ model Tenant {
   createdAt    DateTime           @default(now())
   updatedAt    DateTime           @updatedAt
 }
+
+// 9. Announcements (Super-Admin → Tenants)
+model Announcement {
+  id          String   @id @default(cuid())
+  title       String
+  message     String
+  type        String   @default("info")
+  targetAll   Boolean  @default(true)
+  targetCodes String?
+  active      Boolean  @default(true)
+  startsAt    DateTime @default(now())
+  expiresAt   DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// 9. Activity Log (Super-Admin)
+model ActivityLog {
+  id          String   @id @default(cuid())
+  tenantId    String?
+  companyCode String?
+  username    String?
+  action      String
+  resource    String?
+  resourceId  String?
+  details     String?
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+
+  @@index([tenantId])
+  @@index([action])
+  @@index([createdAt])
+}
