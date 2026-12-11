@@ -12,8 +12,8 @@ import { AnnouncementBanner } from "@/components/AnnouncementBanner";
 const jakarta = Plus_Jakarta_Sans({subsets:['latin'],variable:'--font-sans',weight:['400','500','600','700']});
 
 export const metadata: Metadata = {
-  title: 'Bizlyft — Business Management SMB',
-  description: 'GST-ready ERP for Business Management Equipment SMBs',
+  title: 'Bizlyft — Lifting Your Business',
+  description: 'GST-ready ERP for SMBs — Lifting Your Business',
 };
 
 export default function RootLayout({

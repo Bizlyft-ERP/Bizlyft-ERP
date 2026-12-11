@@ -80,7 +80,7 @@ export default function SplashPage() {
       {/* Footer */}
       <footer className="py-6 text-center border-t border-[#E2E8F0]">
         <p className="text-xs text-muted-foreground">
-          Bizlyft · GST-ready · B2B & B2C · Multi-tenant SaaS for Business Management SMBs
+          Bizlyft · GST-ready · B2B & B2C · Lifting Your Business
         </p>
       </footer>
     </div>
