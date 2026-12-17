@@ -25,6 +25,7 @@ import {
   Clock,
   PackageSearch,
   LogOut,
+  MessageSquare,
   FileSpreadsheet,
   Calculator,
   Scale,
@@ -82,6 +83,10 @@ const reportsNav = [
   { href: '/reports/aging', label: 'Credit Aging', icon: Clock },
 ];
 
+const supportNav = [
+  { href: '/support', label: 'Support Tickets', icon: MessageSquare },
+];
+
 const accessNav = [
   { href: '/login', label: 'Customer Login', icon: LogIn },
   { href: '/super-admin', label: 'Super Admin', icon: ShieldCheck },
@@ -103,6 +108,7 @@ export function AppSidebar() {
     { label: 'Purchase', items: purchaseNav },
     { label: 'Inventory', items: inventoryNav },
     { label: 'Reports', items: reportsNav },
+    { label: 'Support', items: supportNav },
     { label: 'Access', items: accessNav },
   ];
 

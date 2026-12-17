@@ -268,6 +268,41 @@ model Tenant {
   updatedAt    DateTime @updatedAt
 }
 
+// Support Tickets (Customer -> Admin)
+// status: OPEN | IN_PROGRESS | RESOLVED | CLOSED
+// priority: LOW | MEDIUM | HIGH | URGENT
+model SupportTicket {
+  id          String   @id @default(cuid()) @db.NVarChar(30)
+  ticketNo    String   @unique @db.NVarChar(20)
+  companyCode String   @db.NVarChar(20)
+  companyName String   @db.NVarChar(255)
+  createdBy   String   @db.NVarChar(50)
+  email       String?  @db.NVarChar(255)
+  subject     String   @db.NVarChar(255)
+  description String   @db.NVarChar(4000)
+  category    String   @default("General") @db.NVarChar(50)
+  priority    String   @default("MEDIUM") @db.NVarChar(10)
+  status      String   @default("OPEN") @db.NVarChar(15)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  replies     TicketReply[]
+
+  @@index([companyCode])
+  @@index([status])
+}
+
+model TicketReply {
+  id        String   @id @default(cuid()) @db.NVarChar(30)
+  ticketId  String   @db.NVarChar(30)
+  author    String   @db.NVarChar(50)
+  role      String   @db.NVarChar(15) // CUSTOMER | ADMIN
+  message   String   @db.NVarChar(4000)
+  createdAt DateTime @default(now())
+  ticket    SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId])
+}
+
 // 9. Announcements (Super-Admin -> Tenants)
 model Announcement {
   id          String   @id @default(cuid()) @db.NVarChar(30)
