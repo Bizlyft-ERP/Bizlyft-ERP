@@ -93,6 +93,7 @@ const financialReportsNav: NavItem[] = [
   { href: '/reports/profit-loss', label: 'Profit & Loss', icon: TrendingUp, module: 'reports' },
   { href: '/reports/balance-sheet', label: 'Balance Sheet', icon: Landmark, module: 'reports' },
   { href: '/reports/ledger-statement', label: 'Ledger Statement', icon: BookOpen, module: 'reports' },
+  { href: '/reports/profit-report', label: 'Profit Report', icon: TrendingUp, module: 'reports' },
 ];
 
 const reportsNav: NavItem[] = [
