@@ -192,7 +192,7 @@ export default function WelcomePage() {
           </div>
 
           {/* Right: Login Card */}
-          <div className="flex items-center justify-center px-6 sm:px-12 lg:px-20 py-12 lg:py-0 lg:w-[480px] xl:w-[520px]">
+          <div className="flex items-center justify-center px-6 sm:px-12 lg:px-16 py-12 lg:py-0 lg:w-[440px] xl:w-[480px]">
             <div
               className="w-full max-w-sm"
               style={{
