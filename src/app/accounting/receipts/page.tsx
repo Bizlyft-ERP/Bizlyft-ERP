@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { HandCoins, Plus, Pencil, Trash2, Search, X, Loader2 } from 'lucide-react';
+import { HandCoins, Plus, Pencil, Trash2, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -12,35 +12,35 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
 
-interface Ledger { id: string; name: string; code: string; phone?: string; }
 interface Allocation { id?: string; billId: string; billNumber: string; billAmount: number; allocatedAmount: number; }
 interface Receipt {
   id: string; voucherNumber: string; voucherDate: string; partyLedgerId: string; partyLedgerName: string;
-  paymentMode: string; bankLedgerId?: string; bankLedgerName?: string; chequeNumber?: string; chequeDate?: string;
-  amount: string; narration?: string; status: string; allocations: Allocation[];
+  paymentMode: string; bankLedgerId: string | null; bankLedgerName: string | null;
+  chequeNumber: string | null; chequeDate: string | null;
+  amount: string; narration: string | null; status: string; allocations: Allocation[];
 }
+interface LedgerOption { id: string; name: string; groupName: string; }
 interface PendingBill { id: string; docNumber: string; docDate: string; grandTotal: string; customerName: string; }
 
-const MODES = ['CASH', 'BANK', 'UPI', 'CHEQUE'] as const;
+type PaymentMode = 'CASH' | 'BANK' | 'UPI' | 'CHEQUE';
 
-function fmtDate(d: string) { return new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' }); }
-function fmtCur(v: string | number) { return Number(v).toLocaleString('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2 }); }
+const fmt = (n: number | string) => Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtDate = (d: string) => new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
 export default function ReceiptsPage() {
-  const [receipts, setReceipts] = useState<Receipt[]>([]);
-  const [customers, setCustomers] = useState<Ledger[]>([]);
-  const [bankAccounts, setBankAccounts] = useState<Ledger[]>([]);
+  const [vouchers, setVouchers] = useState<Receipt[]>([]);
+  const [customers, setCustomers] = useState<LedgerOption[]>([]);
+  const [bankAccounts, setBankAccounts] = useState<LedgerOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [search, setSearch] = useState('');
+  const [error, setError] = useState('');
 
-  // Form state
-  const [voucherDate, setVoucherDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [voucherDate, setVoucherDate] = useState(new Date().toISOString().slice(0, 10));
   const [partyLedgerId, setPartyLedgerId] = useState('');
   const [partyLedgerName, setPartyLedgerName] = useState('');
-  const [paymentMode, setPaymentMode] = useState<string>('CASH');
+  const [paymentMode, setPaymentMode] = useState<PaymentMode>('CASH');
   const [bankLedgerId, setBankLedgerId] = useState('');
   const [bankLedgerName, setBankLedgerName] = useState('');
   const [chequeNumber, setChequeNumber] = useState('');
@@ -48,10 +48,9 @@ export default function ReceiptsPage() {
   const [amount, setAmount] = useState('');
   const [narration, setNarration] = useState('');
   const [allocations, setAllocations] = useState<Allocation[]>([]);
-  const [pendingBills, setPendingBills] = useState<PendingBill[]>([]);
-  const [loadingBills, setLoadingBills] = useState(false);
+  const [billsLoading, setBillsLoading] = useState(false);
 
-  async function load() {
+  async function loadAll() {
     setLoading(true);
     try {
       const [rRes, cRes, bRes] = await Promise.all([
@@ -59,199 +58,322 @@ export default function ReceiptsPage() {
         fetch('/api/ledgers?type=CUSTOMER'),
         fetch('/api/ledgers?groupName=Bank Accounts'),
       ]);
-      if (rRes.ok) setReceipts(await rRes.json());
+      if (rRes.ok) setVouchers(await rRes.json());
       if (cRes.ok) setCustomers(await cRes.json());
       if (bRes.ok) setBankAccounts(await bRes.json());
-    } catch { /* ignore */ }
-    setLoading(false);
+    } finally { setLoading(false); }
   }
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { loadAll(); }, []);
 
-  function resetForm() {
-    setEditingId(null);
-    setVoucherDate(new Date().toISOString().slice(0, 10));
-    setPartyLedgerId('');
-    setPartyLedgerName('');
-    setPaymentMode('CASH');
-    setBankLedgerId('');
-    setBankLedgerName('');
-    setChequeNumber('');
-    setChequeDate('');
-    setAmount('');
-    setNarration('');
-    setAllocations([]);
-    setPendingBills([]);
-  }
-
-  function openNew() {
-    resetForm();
-    setShowForm(true);
-  }
-
-  function openEdit(r: Receipt) {
-    setEditingId(r.id);
-    setVoucherDate(r.voucherDate.slice(0, 10));
-    setPartyLedgerId(r.partyLedgerId);
-    setPartyLedgerName(r.partyLedgerName);
-    setPaymentMode(r.paymentMode);
-    setBankLedgerId(r.bankLedgerId || '');
-    setBankLedgerName(r.bankLedgerName || '');
-    setChequeNumber(r.chequeNumber || '');
-    setChequeDate(r.chequeDate ? r.chequeDate.slice(0, 10) : '');
-    setAmount(String(r.amount));
-    setNarration(r.narration || '');
-    setAllocations(r.allocations.map(a => ({ ...a, billAmount: Number(a.billAmount), allocatedAmount: Number(a.allocatedAmount) })));
-    setShowForm(true);
-  }
-
-  async function fetchPendingBills(customerId: string) {
-    if (!customerId) { setPendingBills([]); return; }
-    setLoadingBills(true);
+  async function loadPendingBills(customerId: string) {
+    if (!customerId) { setAllocations([]); return; }
+    setBillsLoading(true);
     try {
       const res = await fetch(`/api/sales?docType=SALES_INVOICE`);
       if (res.ok) {
         const all = await res.json();
-        const bills = all
-          .filter((d: { customerId: string | null; status: string }) => d.customerId === customerId && d.status !== 'CANCELLED')
-          .map((d: { id: string; docNumber: string; docDate: string; grandTotal: string; customerName: string }) => ({
-            id: d.id, docNumber: d.docNumber, docDate: d.docDate, grandTotal: d.grandTotal, customerName: d.customerName,
-          }));
-        setPendingBills(bills);
+        const bills = all.filter((d: { customerId: string | null; status: string }) =>
+          d.customerId === customerId && d.status !== 'CANCELLED'
+        );
+        setAllocations(bills.map((b: PendingBill) => ({
+          billId: b.id, billNumber: b.docNumber, billAmount: Number(b.grandTotal), allocatedAmount: 0,
+        })));
       }
-    } catch { /* ignore */ }
-    setLoadingBills(false);
+    } finally { setBillsLoading(false); }
   }
 
-  function handlePartyChange(id: string) {
-    const c = customers.find(l => l.id === id);
+  function handleSelectCustomer(id: string) {
     setPartyLedgerId(id);
-    setPartyLedgerName(c?.name || '');
-    setAllocations([]);
-    fetchPendingBills(id);
+    setPartyLedgerName(customers.find((x) => x.id === id)?.name || '');
+    loadPendingBills(id);
   }
 
-  function handleBankChange(id: string) {
-    const b = bankAccounts.find(l => l.id === id);
+  function handleSelectBank(id: string) {
     setBankLedgerId(id);
-    setBankLedgerName(b?.name || '');
+    setBankLedgerName(bankAccounts.find((x) => x.id === id)?.name || '');
   }
 
-  function updateAllocation(billId: string, allocatedAmount: number) {
-    setAllocations(prev => {
-      const existing = prev.find(a => a.billId === billId);
-      if (allocatedAmount <= 0) return prev.filter(a => a.billId !== billId);
-      const bill = pendingBills.find(b => b.id === billId);
-      if (!bill) return prev;
-      const entry = { billId, billNumber: bill.docNumber, billAmount: Number(bill.grandTotal), allocatedAmount };
-      if (existing) return prev.map(a => a.billId === billId ? entry : a);
-      return [...prev, entry];
-    });
+  function resetForm() {
+    setEditingId(null); setError('');
+    setVoucherDate(new Date().toISOString().slice(0, 10));
+    setPartyLedgerId(''); setPartyLedgerName('');
+    setPaymentMode('CASH'); setBankLedgerId(''); setBankLedgerName('');
+    setChequeNumber(''); setChequeDate('');
+    setAmount(''); setNarration('');
+    setAllocations([]);
   }
 
-  async function handleSave() {
-    if (!partyLedgerId || !amount) { toast.error('Party and amount are required'); return; }
-    setSaving(true);
+  function handleEdit(v: Receipt) {
+    setEditingId(v.id);
+    setVoucherDate(v.voucherDate.slice(0, 10));
+    setPartyLedgerId(v.partyLedgerId); setPartyLedgerName(v.partyLedgerName);
+    setPaymentMode(v.paymentMode as PaymentMode);
+    setBankLedgerId(v.bankLedgerId || ''); setBankLedgerName(v.bankLedgerName || '');
+    setChequeNumber(v.chequeNumber || ''); setChequeDate(v.chequeDate?.slice(0, 10) || '');
+    setAmount(String(Number(v.amount))); setNarration(v.narration || '');
+    setAllocations(v.allocations.map((a) => ({ ...a, billAmount: Number(a.billAmount), allocatedAmount: Number(a.allocatedAmount) })));
+    setShowForm(true);
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault(); setError(''); setSaving(true);
     try {
-      const payload = {
-        voucherDate, partyLedgerId, partyLedgerName, paymentMode,
-        bankLedgerId: ['BANK', 'UPI', 'CHEQUE'].includes(paymentMode) ? bankLedgerId : null,
-        bankLedgerName: ['BANK', 'UPI', 'CHEQUE'].includes(paymentMode) ? bankLedgerName : null,
-        chequeNumber: paymentMode === 'CHEQUE' ? chequeNumber : null,
-        chequeDate: paymentMode === 'CHEQUE' ? chequeDate : null,
-        amount: Number(amount), narration, allocations,
-      };
       const url = editingId ? `/api/receipts/${editingId}` : '/api/receipts';
       const method = editingId ? 'PATCH' : 'POST';
-      const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-      if (!res.ok) { const e = await res.json(); throw new Error(e.error || 'Failed'); }
+      const res = await fetch(url, {
+        method, headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          voucherDate, partyLedgerId, partyLedgerName, paymentMode,
+          bankLedgerId: paymentMode !== 'CASH' ? bankLedgerId : null,
+          bankLedgerName: paymentMode !== 'CASH' ? bankLedgerName : null,
+          chequeNumber: paymentMode === 'CHEQUE' ? chequeNumber : null,
+          chequeDate: paymentMode === 'CHEQUE' ? chequeDate : null,
+          amount: Number(amount), narration,
+          allocations: allocations.filter((a) => a.allocatedAmount > 0),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setError(data.error || 'Failed to save'); toast.error(data.error); return; }
       toast.success(editingId ? 'Receipt updated' : 'Receipt created');
-      setShowForm(false);
-      resetForm();
-      load();
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to save receipt');
-    }
-    setSaving(false);
+      setShowForm(false); resetForm(); await loadAll();
+    } finally { setSaving(false); }
   }
 
-  async function handleDelete(id: string) {
-    if (!confirm('Delete this receipt voucher?')) return;
-    try {
-      const res = await fetch(`/api/receipts/${id}`, { method: 'DELETE' });
-      if (!res.ok) throw new Error();
-      toast.success('Receipt deleted');
-      load();
-    } catch { toast.error('Failed to delete'); }
+  async function handleDelete(v: Receipt) {
+    if (!confirm(`Delete ${v.voucherNumber}?`)) return;
+    const res = await fetch(`/api/receipts/${v.id}`, { method: 'DELETE' });
+    if (res.ok) { toast.success('Receipt deleted'); await loadAll(); } else { toast.error('Failed to delete'); }
   }
 
-  const filtered = receipts.filter(r =>
-    !search || r.voucherNumber.toLowerCase().includes(search.toLowerCase()) || r.partyLedgerName.toLowerCase().includes(search.toLowerCase())
-  );
+  function autoAllocate() {
+    let remaining = Number(amount) || 0;
+    setAllocations((prev) => prev.map((a) => {
+      if (remaining <= 0) return { ...a, allocatedAmount: 0 };
+      const alloc = Math.min(remaining, a.billAmount);
+      remaining -= alloc;
+      return { ...a, allocatedAmount: alloc };
+    }));
+  }
 
-  const totalAllocated = allocations.reduce((s, a) => s + a.allocatedAmount, 0);
+  const totalAllocated = allocations.reduce((s, a) => s + Number(a.allocatedAmount), 0);
+  const totalReceipts = vouchers.reduce((s, v) => s + Number(v.amount), 0);
 
   return (
-    <div className="min-h-screen bg-[#FBFBFD] p-6 space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-[#1E3A5F] flex items-center gap-2">
-            <HandCoins className="w-5 h-5" /> Receipt Voucher
-          </h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Receipt Voucher</h1>
           <p className="text-sm text-muted-foreground mt-0.5">Record payments received from customers</p>
         </div>
-        <Button onClick={openNew} className="bg-[#007AFF] hover:bg-[#0066DD]">
-          <Plus className="w-4 h-4 mr-1" /> New Receipt
+        <Button onClick={() => { resetForm(); setShowForm(!showForm); }}>
+          <Plus className="w-4 h-4" /> {showForm ? 'Cancel' : 'New Receipt'}
         </Button>
       </div>
 
+      {/* Summary cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <Card><CardContent className="pt-4">
+          <p className="text-xs text-muted-foreground">Total Receipts</p>
+          <p className="text-2xl font-semibold tabular-nums mt-1">₹{fmt(totalReceipts)}</p>
+        </CardContent></Card>
+        <Card><CardContent className="pt-4">
+          <p className="text-xs text-muted-foreground">Vouchers</p>
+          <p className="text-2xl font-semibold tabular-nums mt-1">{vouchers.length}</p>
+        </CardContent></Card>
+        <Card><CardContent className="pt-4">
+          <p className="text-xs text-muted-foreground">Cash / Bank</p>
+          <p className="text-2xl font-semibold tabular-nums mt-1">
+            {vouchers.filter((v) => v.paymentMode === 'CASH').length} / {vouchers.filter((v) => v.paymentMode !== 'CASH').length}
+          </p>
+        </CardContent></Card>
+      </div>
+
+      {/* Form */}
+      {showForm && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <HandCoins className="w-5 h-5" />
+              {editingId ? 'Edit Receipt' : 'New Receipt'}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-5">
+              {error && <div className="p-3 rounded-lg bg-destructive/10 text-destructive text-sm">{error}</div>}
+
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div className="space-y-1.5">
+                  <Label className="text-xs">Voucher Date</Label>
+                  <Input type="date" value={voucherDate} onChange={(e) => setVoucherDate(e.target.value)} />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs">Customer / Party *</Label>
+                  <select value={partyLedgerId} onChange={(e) => handleSelectCustomer(e.target.value)}
+                    className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs" required>
+                    <option value="">-- Select Customer --</option>
+                    {customers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  </select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs">Amount (₹) *</Label>
+                  <Input type="number" step="0.01" min="0.01" value={amount} onChange={(e) => setAmount(e.target.value)}
+                    className="tabular-nums" placeholder="0.00" required />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs">Payment Mode</Label>
+                  <div className="inline-flex p-0.5 rounded-lg bg-muted w-full">
+                    {(['CASH', 'BANK', 'UPI', 'CHEQUE'] as PaymentMode[]).map((m) => (
+                      <button key={m} type="button" onClick={() => setPaymentMode(m)}
+                        className={`flex-1 px-2 py-1.5 rounded-md text-xs font-medium transition-colors ${paymentMode === m ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground'}`}>
+                        {m}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {paymentMode !== 'CASH' && (
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs">Bank Account *</Label>
+                    <select value={bankLedgerId} onChange={(e) => handleSelectBank(e.target.value)}
+                      className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs" required>
+                      <option value="">-- Select Bank --</option>
+                      {bankAccounts.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+                    </select>
+                  </div>
+                  {paymentMode === 'CHEQUE' && (
+                    <>
+                      <div className="space-y-1.5">
+                        <Label className="text-xs">Cheque Number</Label>
+                        <Input value={chequeNumber} onChange={(e) => setChequeNumber(e.target.value)} placeholder="000000" className="font-mono" />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label className="text-xs">Cheque Date</Label>
+                        <Input type="date" value={chequeDate} onChange={(e) => setChequeDate(e.target.value)} />
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
+
+              <div className="space-y-1.5">
+                <Label className="text-xs">Narration</Label>
+                <textarea value={narration} onChange={(e) => setNarration(e.target.value)}
+                  className="flex w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs min-h-[60px] resize-y"
+                  placeholder="Payment details / remarks" />
+              </div>
+
+              {/* Bill Allocation */}
+              {partyLedgerId && (
+                <div className="space-y-3 pt-4 border-t">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <Label className="text-xs font-semibold uppercase tracking-wider">Bill Allocation</Label>
+                      <p className="text-[11px] text-muted-foreground">Knock off this receipt against pending sales invoices</p>
+                    </div>
+                    <Button type="button" variant="outline" size="sm" onClick={autoAllocate} disabled={!amount}>
+                      Auto Allocate
+                    </Button>
+                  </div>
+
+                  {billsLoading ? (
+                    <div className="flex items-center gap-2 py-4 justify-center text-muted-foreground">
+                      <Loader2 className="w-4 h-4 animate-spin" /> Loading bills...
+                    </div>
+                  ) : allocations.length === 0 ? (
+                    <p className="text-sm text-muted-foreground py-4 text-center">No pending sales invoices for this customer.</p>
+                  ) : (
+                    <>
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead className="text-xs">Bill No.</TableHead>
+                            <TableHead className="text-xs text-right">Bill Amount</TableHead>
+                            <TableHead className="text-xs text-right w-40">Allocate (₹)</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {allocations.map((a, idx) => (
+                            <TableRow key={a.billId}>
+                              <TableCell className="text-sm font-mono">{a.billNumber}</TableCell>
+                              <TableCell className="text-sm text-right tabular-nums">₹{fmt(a.billAmount)}</TableCell>
+                              <TableCell className="text-right">
+                                <Input type="number" step="0.01" min="0" max={a.billAmount}
+                                  value={a.allocatedAmount || ''} className="w-32 ml-auto tabular-nums text-right"
+                                  onChange={(e) => setAllocations((prev) => prev.map((x, i) => i === idx ? { ...x, allocatedAmount: Number(e.target.value) } : x))} />
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                      <div className="flex justify-end gap-6 text-sm">
+                        <span className="text-muted-foreground">Total Allocated: <span className="font-semibold tabular-nums text-foreground">₹{fmt(totalAllocated)}</span></span>
+                        {Number(amount) > 0 && totalAllocated !== Number(amount) && (
+                          <span className="text-amber-600">Unallocated: ₹{fmt(Number(amount) - totalAllocated)}</span>
+                        )}
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
+
+              <div className="flex justify-end gap-2 pt-4 border-t">
+                <Button type="button" variant="outline" onClick={() => { setShowForm(false); resetForm(); }}>Cancel</Button>
+                <Button type="submit" disabled={saving}>
+                  {saving ? <><Loader2 className="w-4 h-4 animate-spin mr-1" /> Saving...</> : editingId ? 'Update Receipt' : 'Save Receipt'}
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Voucher list */}
       <Card>
-        <CardHeader className="pb-3">
-          <div className="flex items-center justify-between">
-            <CardTitle className="text-sm font-medium">All Receipts</CardTitle>
-            <div className="relative w-64">
-              <Search className="absolute left-2.5 top-2.5 w-4 h-4 text-muted-foreground" />
-              <Input placeholder="Search voucher or party..." value={search} onChange={e => setSearch(e.target.value)} className="pl-8 h-9 text-sm" />
-            </div>
-          </div>
+        <CardHeader>
+          <CardTitle className="text-base">Receipt History</CardTitle>
         </CardHeader>
         <CardContent>
           {loading ? (
-            <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>
-          ) : filtered.length === 0 ? (
-            <p className="text-sm text-muted-foreground text-center py-8">No receipts found.</p>
+            <div className="flex items-center gap-2 py-8 justify-center text-muted-foreground">
+              <Loader2 className="w-4 h-4 animate-spin" /> Loading...
+            </div>
+          ) : vouchers.length === 0 ? (
+            <p className="text-sm text-muted-foreground py-8 text-center">No receipts recorded yet.</p>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Voucher No</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Party</TableHead>
-                  <TableHead>Mode</TableHead>
-                  <TableHead className="text-right tabular-nums">Amount</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead className="text-xs">Voucher No.</TableHead>
+                  <TableHead className="text-xs">Date</TableHead>
+                  <TableHead className="text-xs">Party</TableHead>
+                  <TableHead className="text-xs">Mode</TableHead>
+                  <TableHead className="text-xs text-right">Amount</TableHead>
+                  <TableHead className="text-xs">Status</TableHead>
+                  <TableHead className="text-xs text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filtered.map(r => (
-                  <TableRow key={r.id}>
-                    <TableCell className="font-medium text-sm">{r.voucherNumber}</TableCell>
-                    <TableCell className="text-sm">{fmtDate(r.voucherDate)}</TableCell>
-                    <TableCell className="text-sm">{r.partyLedgerName}</TableCell>
-                    <TableCell><Badge variant="outline" className="text-xs">{r.paymentMode}</Badge></TableCell>
-                    <TableCell className="text-right tabular-nums font-medium text-sm">{fmtCur(r.amount)}</TableCell>
+                {vouchers.map((v) => (
+                  <TableRow key={v.id}>
+                    <TableCell className="font-mono text-sm text-primary">{v.voucherNumber}</TableCell>
+                    <TableCell className="text-sm tabular-nums">{fmtDate(v.voucherDate)}</TableCell>
+                    <TableCell className="text-sm">{v.partyLedgerName}</TableCell>
                     <TableCell>
-                      <Badge variant={r.status === 'CONFIRMED' ? 'default' : 'secondary'} className="text-xs">
-                        {r.status}
-                      </Badge>
+                      <Badge variant="outline" className="text-xs">{v.paymentMode}</Badge>
+                    </TableCell>
+                    <TableCell className="text-sm text-right tabular-nums font-medium">₹{fmt(v.amount)}</TableCell>
+                    <TableCell>
+                      <Badge variant={v.status === 'CONFIRMED' ? 'default' : 'secondary'} className="text-xs">{v.status}</Badge>
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-1">
-                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEdit(r)}>
+                        <Button variant="ghost" size="sm" onClick={() => handleEdit(v)}>
                           <Pencil className="w-3.5 h-3.5" />
                         </Button>
-                        <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => handleDelete(r.id)}>
+                        <Button variant="ghost" size="sm" onClick={() => handleDelete(v)} className="text-destructive hover:text-destructive">
                           <Trash2 className="w-3.5 h-3.5" />
                         </Button>
                       </div>
@@ -263,148 +385,6 @@ export default function ReceiptsPage() {
           )}
         </CardContent>
       </Card>
-
-      {/* Modal Form */}
-      {showForm && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 overflow-y-auto py-8">
-          <div className="bg-background rounded-xl shadow-2xl w-[720px] max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between px-6 py-4 border-b sticky top-0 bg-background z-10">
-              <h2 className="text-sm font-semibold">{editingId ? 'Edit Receipt' : 'New Receipt Voucher'}</h2>
-              <button onClick={() => { setShowForm(false); resetForm(); }} className="text-muted-foreground hover:text-foreground">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="p-6 space-y-5">
-              {/* Date & Party */}
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label className="text-xs">Voucher Date</Label>
-                  <Input type="date" value={voucherDate} onChange={e => setVoucherDate(e.target.value)} className="mt-1" />
-                </div>
-                <div>
-                  <Label className="text-xs">Customer (Party)</Label>
-                  <select value={partyLedgerId} onChange={e => handlePartyChange(e.target.value)}
-                    className="mt-1 w-full h-9 rounded-md border border-input bg-background px-3 text-sm">
-                    <option value="">Select customer...</option>
-                    {customers.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-                  </select>
-                </div>
-              </div>
-
-              {/* Payment Mode */}
-              <div>
-                <Label className="text-xs">Payment Mode</Label>
-                <div className="flex mt-1 rounded-lg border border-input overflow-hidden">
-                  {MODES.map(m => (
-                    <button key={m} onClick={() => setPaymentMode(m)}
-                      className={`flex-1 py-2 text-xs font-medium transition-colors ${paymentMode === m ? 'bg-[#007AFF] text-white' : 'hover:bg-muted'}`}>
-                      {m}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Bank Account (shown for BANK/UPI/CHEQUE) */}
-              {['BANK', 'UPI', 'CHEQUE'].includes(paymentMode) && (
-                <div>
-                  <Label className="text-xs">Bank Account</Label>
-                  <select value={bankLedgerId} onChange={e => handleBankChange(e.target.value)}
-                    className="mt-1 w-full h-9 rounded-md border border-input bg-background px-3 text-sm">
-                    <option value="">Select bank account...</option>
-                    {bankAccounts.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
-                  </select>
-                </div>
-              )}
-
-              {/* Cheque fields */}
-              {paymentMode === 'CHEQUE' && (
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label className="text-xs">Cheque Number</Label>
-                    <Input value={chequeNumber} onChange={e => setChequeNumber(e.target.value)} className="mt-1" placeholder="Enter cheque no." />
-                  </div>
-                  <div>
-                    <Label className="text-xs">Cheque Date</Label>
-                    <Input type="date" value={chequeDate} onChange={e => setChequeDate(e.target.value)} className="mt-1" />
-                  </div>
-                </div>
-              )}
-
-              {/* Amount */}
-              <div>
-                <Label className="text-xs">Amount (₹)</Label>
-                <Input type="number" step="0.01" min="0" value={amount} onChange={e => setAmount(e.target.value)}
-                  className="mt-1 text-lg font-semibold tabular-nums" placeholder="0.00" />
-              </div>
-
-              {/* Bill Allocation */}
-              {partyLedgerId && (
-                <div>
-                  <Label className="text-xs font-semibold">Bill Allocation</Label>
-                  {loadingBills ? (
-                    <div className="flex justify-center py-4"><Loader2 className="w-5 h-5 animate-spin text-muted-foreground" /></div>
-                  ) : pendingBills.length === 0 ? (
-                    <p className="text-xs text-muted-foreground mt-2">No pending invoices for this customer.</p>
-                  ) : (
-                    <div className="mt-2 border rounded-lg overflow-hidden">
-                      <Table>
-                        <TableHeader>
-                          <TableRow>
-                            <TableHead className="text-xs">Bill No</TableHead>
-                            <TableHead className="text-xs">Date</TableHead>
-                            <TableHead className="text-xs text-right">Bill Amount</TableHead>
-                            <TableHead className="text-xs text-right w-36">Allocate</TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {pendingBills.map(bill => {
-                            const alloc = allocations.find(a => a.billId === bill.id);
-                            return (
-                              <TableRow key={bill.id}>
-                                <TableCell className="text-xs font-medium">{bill.docNumber}</TableCell>
-                                <TableCell className="text-xs">{fmtDate(bill.docDate)}</TableCell>
-                                <TableCell className="text-xs text-right tabular-nums">{fmtCur(bill.grandTotal)}</TableCell>
-                                <TableCell className="text-right">
-                                  <Input type="number" step="0.01" min="0" max={Number(bill.grandTotal)}
-                                    value={alloc?.allocatedAmount || ''}
-                                    onChange={e => updateAllocation(bill.id, Number(e.target.value))}
-                                    className="h-7 w-32 text-xs tabular-nums text-right ml-auto" placeholder="0.00" />
-                                </TableCell>
-                              </TableRow>
-                            );
-                          })}
-                        </TableBody>
-                      </Table>
-                      <div className="px-4 py-2 bg-muted/30 flex justify-between text-xs">
-                        <span>Total Allocated: <strong className="tabular-nums">{fmtCur(totalAllocated)}</strong></span>
-                        {Number(amount) > 0 && totalAllocated !== Number(amount) && (
-                          <span className="text-amber-600">Unallocated: {fmtCur(Number(amount) - totalAllocated)}</span>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Narration */}
-              <div>
-                <Label className="text-xs">Narration</Label>
-                <textarea value={narration} onChange={e => setNarration(e.target.value)}
-                  className="mt-1 w-full h-20 rounded-md border border-input bg-background px-3 py-2 text-sm resize-none" placeholder="Notes..." />
-              </div>
-            </div>
-
-            <div className="flex items-center justify-end gap-2 px-6 py-4 border-t sticky bottom-0 bg-background">
-              <Button variant="outline" size="sm" onClick={() => { setShowForm(false); resetForm(); }}>Cancel</Button>
-              <Button size="sm" onClick={handleSave} disabled={saving} className="bg-[#007AFF] hover:bg-[#0066DD]">
-                {saving ? <Loader2 className="w-4 h-4 animate-spin mr-1" /> : null}
-                {editingId ? 'Update Receipt' : 'Save Receipt'}
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
