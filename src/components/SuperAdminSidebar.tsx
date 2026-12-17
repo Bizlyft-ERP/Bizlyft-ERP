@@ -10,6 +10,7 @@ import {
   Users,
   LogOut,
   MessageSquare,
+  FileText,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import {
@@ -33,6 +34,7 @@ const adminNav = [
   { href: '/super-admin/announcements', label: 'Announcements', icon: Megaphone },
   { href: '/super-admin/tickets', label: 'Support Tickets', icon: MessageSquare },
   { href: '/super-admin/usage', label: 'Usage Analytics', icon: Users },
+  { href: '/super-admin/print-templates', label: 'Print Templates', icon: FileText },
 ];
 
 function isActive(pathname: string, href: string) {

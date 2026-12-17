@@ -3,7 +3,8 @@
 import { useEffect, useState, useCallback } from 'react';
 import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
-import { FileText, Plus, Trash2, ArrowRightCircle, Clock, Pencil, History } from 'lucide-react';
+import { FileText, Plus, Trash2, ArrowRightCircle, Clock, Pencil, History, Printer } from 'lucide-react';
+import { PrintDialog } from '@/components/PrintDialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -428,6 +429,7 @@ export function PurchaseVoucherPage({ docType, title, subtitle, nextVoucher }: P
                                 {nextVoucher.label} <ArrowRightCircle className="w-3.5 h-3.5" />
                               </Button>
                             )}
+                            <PrintDialog formType={docType} parameters={{ DocId: d.id, DocNumber: d.docNumber }} trigger={<Button variant="ghost" size="icon" className="h-8 w-8"><Printer className="w-3.5 h-3.5" /></Button>} />
                             <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEdit(d)}><Pencil className="w-3.5 h-3.5" /></Button>
                             <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive" onClick={() => handleDelete(d)}><Trash2 className="w-3.5 h-3.5" /></Button>
                           </div>
