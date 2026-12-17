@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth';
 import { getActiveDb } from '@/lib/tenant-prisma';
 import { requirePermission } from '@/lib/require-permission';
+import { logAudit } from '@/lib/audit';
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getSession();
@@ -37,6 +38,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     data: { name: name?.trim(), description: description?.trim() },
     include: { permissions: true },
   });
+  await logAudit({ action: 'UPDATE', module: 'settings', recordId: updated.id, recordRef: updated.name });
   return NextResponse.json(updated);
 }
 
@@ -57,5 +59,6 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
   if (role._count.users > 0) return NextResponse.json({ error: 'Role has assigned users. Reassign them first.' }, { status: 400 });
 
   await db.role.delete({ where: { id } });
+  await logAudit({ action: 'DELETE', module: 'settings', recordId: id });
   return NextResponse.json({ ok: true });
 }

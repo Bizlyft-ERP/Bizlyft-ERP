@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getActiveDb } from '@/lib/tenant-prisma';
 import { requirePermission } from '@/lib/require-permission';
+import { logAudit } from '@/lib/audit';
 
 export async function GET() {
   try {
@@ -88,6 +89,7 @@ export async function POST(request: Request) {
       },
     });
 
+    await logAudit({ action: 'CREATE', module: 'company', recordId: company.id, recordRef: company.name });
     return NextResponse.json(company, { status: 201 });
   } catch (error) {
     console.error('POST /api/companies error:', error);

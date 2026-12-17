@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getActiveDb } from '@/lib/tenant-prisma';
 import { requirePermission } from '@/lib/require-permission';
+import { logAudit } from '@/lib/audit';
 
 export async function GET() {
   try {
@@ -72,6 +73,7 @@ export async function POST(request: Request) {
       include: { gstSlab: true },
     });
 
+    await logAudit({ action: 'CREATE', module: 'items', recordId: item.id, recordRef: item.name });
     return NextResponse.json(item, { status: 201 });
   } catch (error) {
     console.error('POST /api/items error:', error);

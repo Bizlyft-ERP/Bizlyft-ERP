@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getSession, hashPassword } from '@/lib/auth';
 import { getActiveDb } from '@/lib/tenant-prisma';
 import { requirePermission } from '@/lib/require-permission';
+import { logAudit } from '@/lib/audit';
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getSession();
@@ -27,6 +28,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     data,
     select: { id: true, username: true, fullName: true, email: true, active: true, role: { select: { id: true, name: true } } },
   });
+  await logAudit({ action: 'UPDATE', module: 'settings', recordId: updated.id, recordRef: updated.username });
   return NextResponse.json(updated);
 }
 
@@ -42,5 +44,6 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
 
   const { id } = await params;
   await db.tenantUser.delete({ where: { id } });
+  await logAudit({ action: 'DELETE', module: 'settings', recordId: id });
   return NextResponse.json({ ok: true });
 }

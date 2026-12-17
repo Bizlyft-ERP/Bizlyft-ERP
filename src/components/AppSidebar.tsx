@@ -35,6 +35,7 @@ import {
   FileSpreadsheet,
   Calculator,
   Scale,
+  History,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import {
@@ -112,6 +113,7 @@ const supportNav: NavItem[] = [
 const settingsNav: NavItem[] = [
   { href: '/settings/roles', label: 'Roles & Permissions', icon: Shield, module: 'settings' },
   { href: '/settings/users', label: 'Users', icon: Users, module: 'settings' },
+  { href: '/settings/audit-log', label: 'Audit Log', icon: History, module: 'settings' },
 ];
 
 const accessNav: NavItem[] = [

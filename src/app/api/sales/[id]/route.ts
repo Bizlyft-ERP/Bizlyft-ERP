@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getActiveDb } from '@/lib/tenant-prisma';
 import { createStockMovements, reverseStockMovements } from '@/lib/stock-movements';
 import { requirePermission } from '@/lib/require-permission';
+import { logAudit } from '@/lib/audit';
 
 export async function PATCH(
   request: Request,
@@ -140,6 +141,7 @@ export async function PATCH(
       return doc;
     });
 
+    await logAudit({ action: 'UPDATE', module: 'sales', recordId: updated.id, recordRef: updated.docNumber });
     return NextResponse.json(updated);
   } catch (err) {
     console.error('PATCH /api/sales/[id] error:', err);
@@ -182,6 +184,7 @@ export async function DELETE(
       await tx.salesDocument.delete({ where: { id } });
     });
 
+    await logAudit({ action: 'DELETE', module: 'sales', recordId: id });
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error('DELETE /api/sales/[id] error:', err);

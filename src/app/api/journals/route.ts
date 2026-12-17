@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getActiveDb } from '@/lib/tenant-prisma';
 import { generateDocNumber } from '@/lib/doc-number';
 import { requirePermission } from '@/lib/require-permission';
+import { logAudit } from '@/lib/audit';
 
 export async function GET() {
   try {
@@ -71,6 +72,7 @@ export async function POST(request: Request) {
       include: { entries: true },
     });
 
+    await logAudit({ action: 'CREATE', module: 'journals', recordId: created.id, recordRef: created.voucherNumber });
     return NextResponse.json(created, { status: 201 });
   } catch (err) {
     console.error('POST /api/journals error:', err);

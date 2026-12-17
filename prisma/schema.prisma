@@ -353,6 +353,24 @@ model TicketReply {
   @@index([ticketId])
 }
 
+// 15. Tenant Audit Trail
+// action: CREATE | UPDATE | DELETE | LOGIN | LOGOUT
+model AuditLog {
+  id         String   @id @default(cuid()) @db.NVarChar(30)
+  username   String   @db.NVarChar(50)
+  action     String   @db.NVarChar(20)
+  module     String   @db.NVarChar(50)
+  recordId   String?  @db.NVarChar(30)
+  recordRef  String?  @db.NVarChar(100)
+  details    String?  @db.NVarChar(2000)
+  ipAddress  String?  @db.NVarChar(45)
+  createdAt  DateTime @default(now())
+
+  @@index([username])
+  @@index([module])
+  @@index([createdAt])
+}
+
 // 12. Payment Voucher (Payments to Suppliers / Expenses)
 // mode: CASH | BANK | UPI | CHEQUE
 // status: DRAFT | CONFIRMED | CANCELLED

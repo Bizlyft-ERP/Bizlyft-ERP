@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getActiveDb } from '@/lib/tenant-prisma';
 import { requirePermission } from '@/lib/require-permission';
+import { logAudit } from '@/lib/audit';
 
 export async function GET() {
   try {
@@ -43,6 +44,7 @@ export async function POST(request: Request) {
       },
     });
 
+    await logAudit({ action: 'CREATE', module: 'items', recordId: slab.id, recordRef: `GST ${slab.rate}%` });
     return NextResponse.json(slab, { status: 201 });
   } catch (error) {
     console.error('POST /api/gst-slabs error:', error);

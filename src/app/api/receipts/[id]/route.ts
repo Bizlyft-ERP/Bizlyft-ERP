@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getActiveDb } from '@/lib/tenant-prisma';
 import { requirePermission } from '@/lib/require-permission';
+import { logAudit } from '@/lib/audit';
 
 export async function PATCH(
   request: Request,
@@ -44,6 +45,7 @@ export async function PATCH(
       });
     });
 
+    await logAudit({ action: 'UPDATE', module: 'receipts', recordId: updated.id, recordRef: updated.voucherNumber });
     return NextResponse.json(updated);
   } catch (err) {
     console.error('PATCH /api/receipts/[id] error:', err);
@@ -64,6 +66,7 @@ export async function DELETE(
     const { id } = await params;
     await db.receiptVoucher.delete({ where: { id } });
 
+    await logAudit({ action: 'DELETE', module: 'receipts', recordId: id });
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error('DELETE /api/receipts/[id] error:', err);

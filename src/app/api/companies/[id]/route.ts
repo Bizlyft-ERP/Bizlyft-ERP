@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getActiveDb } from '@/lib/tenant-prisma';
 import { requirePermission } from '@/lib/require-permission';
+import { logAudit } from '@/lib/audit';
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -45,6 +46,7 @@ export async function PATCH(request: Request, { params }: Params) {
       },
     });
 
+    await logAudit({ action: 'UPDATE', module: 'company', recordId: updated.id, recordRef: updated.name });
     return NextResponse.json(updated);
   } catch (err) {
     console.error('PATCH /api/companies/[id] error:', err);

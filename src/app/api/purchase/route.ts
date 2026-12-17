@@ -3,6 +3,7 @@ import { getActiveDb } from '@/lib/tenant-prisma';
 import { createStockMovements } from '@/lib/stock-movements';
 import { generateDocNumber } from '@/lib/doc-number';
 import { requirePermission } from '@/lib/require-permission';
+import { logAudit } from '@/lib/audit';
 
 const PREFIX_MAP: Record<string, string> = {
   PURCHASE_ORDER: 'PO-',
@@ -178,6 +179,7 @@ export async function POST(request: Request) {
       return doc;
     });
 
+    await logAudit({ action: 'CREATE', module: 'purchase', recordId: created.id, recordRef: created.docNumber, details: created.docType });
     return NextResponse.json(created, { status: 201 });
   } catch (err) {
     console.error('POST /api/purchase error:', err);

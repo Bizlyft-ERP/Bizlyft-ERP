@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth';
 import { getActiveDb } from '@/lib/tenant-prisma';
 import { requirePermission } from '@/lib/require-permission';
+import { logAudit } from '@/lib/audit';
 
 export async function GET() {
   const session = await getSession();
@@ -49,5 +50,6 @@ export async function POST(request: Request) {
     },
     include: { permissions: true },
   });
+  await logAudit({ action: 'CREATE', module: 'settings', recordId: role.id, recordRef: role.name });
   return NextResponse.json(role, { status: 201 });
 }

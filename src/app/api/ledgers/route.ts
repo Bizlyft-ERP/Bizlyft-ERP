@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getActiveDb } from '@/lib/tenant-prisma';
 import { requirePermission } from '@/lib/require-permission';
+import { logAudit } from '@/lib/audit';
 
 export async function GET(request: Request) {
   try {
@@ -79,6 +80,7 @@ export async function POST(request: Request) {
       },
     });
 
+    await logAudit({ action: 'CREATE', module: 'ledgers', recordId: ledger.id, recordRef: ledger.name });
     return NextResponse.json(ledger, { status: 201 });
   } catch (error) {
     console.error('POST /api/ledgers error:', error);

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getActiveDb } from '@/lib/tenant-prisma';
 import { requirePermission } from '@/lib/require-permission';
+import { logAudit } from '@/lib/audit';
 
 export async function PATCH(
   request: Request,
@@ -65,6 +66,7 @@ export async function PATCH(
       },
     });
 
+    await logAudit({ action: 'UPDATE', module: 'ledgers', recordId: updated.id, recordRef: updated.name });
     return NextResponse.json(updated);
   } catch (err) {
     console.error('PATCH /api/ledgers/[id] error:', err);
@@ -84,6 +86,7 @@ export async function DELETE(
 
     const { id } = await params;
     await db.ledger.delete({ where: { id } });
+    await logAudit({ action: 'DELETE', module: 'ledgers', recordId: id });
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error('DELETE /api/ledgers/[id] error:', err);
