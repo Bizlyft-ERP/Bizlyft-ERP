@@ -1,9 +1,18 @@
 import type { NextConfig } from "next";
 
+const API_SERVER = process.env.API_SERVER_URL || "http://localhost:3000";
+
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  async rewrites() {
+    return [
+      {
+        source: "/api/:path*",
+        destination: `${API_SERVER}/api/:path*`,
+      },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

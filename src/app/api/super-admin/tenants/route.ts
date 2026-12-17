@@ -51,10 +51,12 @@ export async function POST(request: Request) {
       );
     }
 
-    const server = process.env.SQL_SERVER_HOST || 'localhost';
-    const port = process.env.SQL_SERVER_PORT || '1433';
+    const server = process.env.SQL_SERVER_HOST || 'localhost\\SQLEXPRESS';
     const password = process.env.SQL_PASSWORD || '';
-    const databaseUrl = `sqlserver://${server}:${port};database=Bizlyft_${companyCode};user=sa;password=${password};encrypt=false;trustServerCertificate=true`;
+    const base = `sqlserver://${server};database=Bizlyft-${companyCode};trustServerCertificate=true`;
+    const databaseUrl = password
+      ? `${base};user=sa;password=${password}`
+      : `${base};integratedSecurity=true`;
 
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + (plan === 'ANNUAL' ? 365 : 30));

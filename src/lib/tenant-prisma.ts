@@ -16,10 +16,12 @@ export function getPrismaForDatabase(databaseUrl: string): PrismaClient {
 }
 
 function buildTenantConnectionString(companyCode: string): string {
-  const server = process.env.SQL_SERVER_HOST || 'localhost';
-  const port = process.env.SQL_SERVER_PORT || '1433';
+  const server = process.env.SQL_SERVER_HOST || 'localhost\\SQLEXPRESS';
   const password = process.env.SQL_PASSWORD || '';
-  return `sqlserver://${server}:${port};database=Bizlyft_${companyCode};user=sa;password=${password};encrypt=false;trustServerCertificate=true`;
+  const base = `sqlserver://${server};database=Bizlyft-${companyCode};trustServerCertificate=true`;
+  return password
+    ? `${base};user=sa;password=${password}`
+    : `${base};integratedSecurity=true`;
 }
 
 /**
