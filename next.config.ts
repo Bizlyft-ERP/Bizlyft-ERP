@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   async rewrites() {
+    if (!process.env.API_SERVER_URL) return [];
     return [
       {
         source: "/api/:path*",
