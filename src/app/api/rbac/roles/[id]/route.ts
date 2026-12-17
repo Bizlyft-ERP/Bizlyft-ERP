@@ -1,12 +1,15 @@
 import { NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth';
 import { getActiveDb } from '@/lib/tenant-prisma';
+import { requirePermission } from '@/lib/require-permission';
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getSession();
   if (!session || session.role !== 'TENANT_USER') {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
+  const auth = await requirePermission('settings', 'EDIT');
+  if (!auth.allowed) return auth.response!;
   const { db, error, status } = await getActiveDb();
   if (error) return NextResponse.json({ error }, { status });
 
@@ -42,6 +45,8 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
   if (!session || session.role !== 'TENANT_USER') {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
+  const auth = await requirePermission('settings', 'DELETE');
+  if (!auth.allowed) return auth.response!;
   const { db, error, status } = await getActiveDb();
   if (error) return NextResponse.json({ error }, { status });
 

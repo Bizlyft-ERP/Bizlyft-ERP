@@ -1,8 +1,11 @@
 import { NextResponse } from 'next/server';
 import { getActiveDb } from '@/lib/tenant-prisma';
+import { requirePermission } from '@/lib/require-permission';
 
 export async function GET(request: Request) {
   try {
+    const auth = await requirePermission('ledgers', 'VIEW');
+    if (!auth.allowed) return auth.response!;
     const { db, error, status } = await getActiveDb();
     if (error) return NextResponse.json({ error }, { status: status || 403 });
     const { searchParams } = new URL(request.url);
@@ -21,6 +24,8 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    const auth = await requirePermission('ledgers', 'CREATE');
+    if (!auth.allowed) return auth.response!;
     const { db, error, status } = await getActiveDb();
     if (error) return NextResponse.json({ error }, { status: status || 403 });
     const body = await request.json();

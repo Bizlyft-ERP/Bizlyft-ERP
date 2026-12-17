@@ -1,10 +1,13 @@
 import { NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { requirePermission } from '@/lib/require-permission';
 
 export async function GET(request: Request) {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const auth = await requirePermission('settings', 'VIEW');
+  if (!auth.allowed) return auth.response!;
 
   const { searchParams } = new URL(request.url);
   const formType = searchParams.get('formType');

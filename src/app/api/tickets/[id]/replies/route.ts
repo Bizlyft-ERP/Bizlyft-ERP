@@ -2,10 +2,13 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getSession } from '@/lib/auth';
 import { sendEmail, ticketReplyEmail } from '@/lib/email';
+import { requirePermission } from '@/lib/require-permission';
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const auth = await requirePermission('support', 'CREATE');
+  if (!auth.allowed) return auth.response!;
 
   const { id } = await params;
   const { message } = await request.json();

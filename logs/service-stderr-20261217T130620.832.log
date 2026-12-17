@@ -1,0 +1,13 @@
+Failed to log activity: PrismaClientUnknownRequestError: 
+Invalid `prisma.activityLog.create()` invocation:
+
+
+Error occurred during query execution:
+ConnectorError(ConnectorError { user_facing_error: None, kind: QueryError(MssqlError { code: 229, message: "The INSERT permission was denied on the object 'ActivityLog', database 'Bizlyft-Admin', schema 'dbo'." }), transient: false })
+    at ei.handleRequestError (C:\Personal\Bizlyft\node_modules\@prisma\client\runtime\library.js:121:7458)
+    at ei.handleAndLogRequestError (C:\Personal\Bizlyft\node_modules\@prisma\client\runtime\library.js:121:6593)
+    at ei.request (C:\Personal\Bizlyft\node_modules\@prisma\client\runtime\library.js:121:6300)
+    at async a (C:\Personal\Bizlyft\node_modules\@prisma\client\runtime\library.js:130:9551)
+    at async C:\Personal\Bizlyft\.next\server\chunks\src_lib_1ayz1dscjn08j._.js:1:96 {
+  clientVersion: '6.19.3'
+}

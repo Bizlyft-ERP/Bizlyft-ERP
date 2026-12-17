@@ -1,9 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getActiveDb } from '@/lib/tenant-prisma';
+import { requirePermission } from '@/lib/require-permission';
 
 type Params = { params: Promise<{ id: string }> };
 
 export async function GET(req: NextRequest, { params }: Params) {
+  const auth = await requirePermission('items', 'VIEW');
+  if (!auth.allowed) return auth.response!;
   const { db, error, status } = await getActiveDb();
   if (error) return NextResponse.json({ error }, { status });
 

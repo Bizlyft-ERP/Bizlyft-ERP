@@ -1,12 +1,15 @@
 import { NextResponse } from 'next/server';
 import { getSession, hashPassword } from '@/lib/auth';
 import { getActiveDb } from '@/lib/tenant-prisma';
+import { requirePermission } from '@/lib/require-permission';
 
 export async function GET() {
   const session = await getSession();
   if (!session || session.role !== 'TENANT_USER') {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
+  const auth = await requirePermission('settings', 'VIEW');
+  if (!auth.allowed) return auth.response!;
   const { db, error, status } = await getActiveDb();
   if (error) return NextResponse.json({ error }, { status });
 
@@ -22,6 +25,8 @@ export async function POST(request: Request) {
   if (!session || session.role !== 'TENANT_USER') {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
+  const auth = await requirePermission('settings', 'CREATE');
+  if (!auth.allowed) return auth.response!;
   const { db, error, status } = await getActiveDb();
   if (error) return NextResponse.json({ error }, { status });
 

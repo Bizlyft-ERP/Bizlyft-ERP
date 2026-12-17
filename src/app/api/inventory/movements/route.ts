@@ -1,8 +1,11 @@
 import { NextResponse } from 'next/server';
 import { getActiveDb } from '@/lib/tenant-prisma';
+import { requirePermission } from '@/lib/require-permission';
 
 export async function GET(request: Request) {
   try {
+    const auth = await requirePermission('inventory_movements', 'VIEW');
+    if (!auth.allowed) return auth.response!;
     const { db, error, status } = await getActiveDb();
     if (error) return NextResponse.json({ error }, { status: status || 403 });
 
@@ -29,6 +32,8 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    const auth = await requirePermission('inventory_movements', 'CREATE');
+    if (!auth.allowed) return auth.response!;
     const { db, error, status } = await getActiveDb();
     if (error) return NextResponse.json({ error }, { status: status || 403 });
 

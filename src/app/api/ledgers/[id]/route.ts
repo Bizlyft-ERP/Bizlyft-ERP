@@ -1,11 +1,14 @@
 import { NextResponse } from 'next/server';
 import { getActiveDb } from '@/lib/tenant-prisma';
+import { requirePermission } from '@/lib/require-permission';
 
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const auth = await requirePermission('ledgers', 'EDIT');
+    if (!auth.allowed) return auth.response!;
     const { db, error, status } = await getActiveDb();
     if (error) return NextResponse.json({ error }, { status: status || 403 });
 
@@ -74,6 +77,8 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const auth = await requirePermission('ledgers', 'DELETE');
+    if (!auth.allowed) return auth.response!;
     const { db, error, status } = await getActiveDb();
     if (error) return NextResponse.json({ error }, { status: status || 403 });
 

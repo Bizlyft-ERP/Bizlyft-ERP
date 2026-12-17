@@ -1,8 +1,11 @@
 import { NextResponse } from 'next/server';
 import { getActiveDb } from '@/lib/tenant-prisma';
+import { requirePermission } from '@/lib/require-permission';
 
 export async function GET() {
   try {
+    const auth = await requirePermission('items', 'VIEW');
+    if (!auth.allowed) return auth.response!;
     const { db, error, status } = await getActiveDb();
     if (error) return NextResponse.json({ error }, { status: status || 403 });
     const items = await db.item.findMany({
@@ -18,6 +21,8 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
+    const auth = await requirePermission('items', 'CREATE');
+    if (!auth.allowed) return auth.response!;
     const { db, error, status } = await getActiveDb();
     if (error) return NextResponse.json({ error }, { status: status || 403 });
     const body = await request.json();

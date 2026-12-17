@@ -2,12 +2,15 @@ import { NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth';
 import { getActiveDb } from '@/lib/tenant-prisma';
 import crypto from 'crypto';
+import { requirePermission } from '@/lib/require-permission';
 
 export async function POST(request: Request) {
   const session = await getSession();
   if (!session) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
+  const auth = await requirePermission('reports', 'VIEW');
+  if (!auth.allowed) return auth.response!;
 
   try {
     const { docType, docId, docNumber, templateId } = await request.json();

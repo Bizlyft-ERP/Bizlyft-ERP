@@ -1,8 +1,11 @@
 import { NextResponse } from 'next/server';
 import { getActiveDb } from '@/lib/tenant-prisma';
+import { requirePermission } from '@/lib/require-permission';
 
 export async function GET() {
   try {
+    const auth = await requirePermission('inventory', 'VIEW');
+    if (!auth.allowed) return auth.response!;
     const { db, error, status } = await getActiveDb();
     if (error) return NextResponse.json({ error }, { status: status || 403 });
 

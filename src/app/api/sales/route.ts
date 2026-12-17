@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getActiveDb } from '@/lib/tenant-prisma';
 import { createStockMovements } from '@/lib/stock-movements';
 import { generateDocNumber } from '@/lib/doc-number';
+import { requirePermission } from '@/lib/require-permission';
 
 const PREFIX_MAP: Record<string, string> = {
   SALES_ENQUIRY: 'ENQ-',
@@ -14,6 +15,8 @@ const PREFIX_MAP: Record<string, string> = {
 
 export async function GET(request: Request) {
   try {
+    const auth = await requirePermission('sales_invoice', 'VIEW');
+    if (!auth.allowed) return auth.response!;
     const { db, error, status } = await getActiveDb();
     if (error) return NextResponse.json({ error }, { status: status || 403 });
 
@@ -35,6 +38,8 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    const auth = await requirePermission('sales_invoice', 'CREATE');
+    if (!auth.allowed) return auth.response!;
     const { db, error, status } = await getActiveDb();
     if (error) return NextResponse.json({ error }, { status: status || 403 });
 

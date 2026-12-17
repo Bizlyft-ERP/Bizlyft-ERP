@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getActiveDb } from '@/lib/tenant-prisma';
 import { computeLedgerBalances, type LedgerBalance } from '@/lib/ledger-balances';
+import { requirePermission } from '@/lib/require-permission';
 
 interface GroupedLedger { name: string; code: string; amount: number; }
 interface LedgerGroup { groupName: string; ledgers: GroupedLedger[]; total: number; }
@@ -22,6 +23,8 @@ function groupByGroupName(balances: LedgerBalance[], amountFn: (b: LedgerBalance
 
 export async function GET(request: Request) {
   try {
+    const auth = await requirePermission('reports', 'VIEW');
+    if (!auth.allowed) return auth.response!;
     const { db, error, status } = await getActiveDb();
     if (error) return NextResponse.json({ error }, { status: status || 403 });
 

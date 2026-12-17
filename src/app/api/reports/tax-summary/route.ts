@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getActiveDb } from '@/lib/tenant-prisma';
+import { requirePermission } from '@/lib/require-permission';
 
 const MONTH_LABELS = [
   '', 'January', 'February', 'March', 'April', 'May', 'June',
@@ -10,6 +11,8 @@ const FY_MONTHS = [4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2, 3];
 
 export async function GET(request: Request) {
   try {
+    const auth = await requirePermission('reports', 'VIEW');
+    if (!auth.allowed) return auth.response!;
     const { db, error, status } = await getActiveDb();
     if (error) return NextResponse.json({ error }, { status: status || 403 });
 

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getSession } from '@/lib/auth';
 import { sendEmail, ticketCreatedEmail } from '@/lib/email';
+import { requirePermission } from '@/lib/require-permission';
 
 function generateTicketNo() {
   const now = new Date();
@@ -16,6 +17,8 @@ export async function GET() {
   if (!session || session.role !== 'TENANT_USER') {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
+  const auth = await requirePermission('support', 'VIEW');
+  if (!auth.allowed) return auth.response!;
   const tickets = await prisma.supportTicket.findMany({
     where: { companyCode: session.companyCode! },
     orderBy: { createdAt: 'desc' },
@@ -29,6 +32,8 @@ export async function POST(request: Request) {
   if (!session || session.role !== 'TENANT_USER') {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
+  const auth2 = await requirePermission('support', 'CREATE');
+  if (!auth2.allowed) return auth2.response!;
 
   const body = await request.json();
   const subject = (body.subject || '').trim();
