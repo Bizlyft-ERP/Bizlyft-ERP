@@ -18,6 +18,8 @@ import {
   Receipt,
   Truck,
   ArrowLeftRight,
+  Wallet,
+  HandCoins,
   ShoppingCart,
   ClipboardCheck,
   Warehouse,
@@ -73,6 +75,12 @@ const purchaseNav: NavItem[] = [
   { href: '/purchase/return', label: 'Return', icon: ArrowLeftRight, module: 'purchase_return' },
 ];
 
+const accountingNav: NavItem[] = [
+  { href: '/accounting/payments', label: 'Payments', icon: Wallet, module: 'accounting' },
+  { href: '/accounting/receipts', label: 'Receipts', icon: HandCoins, module: 'accounting' },
+  { href: '/accounting/journals', label: 'Journal', icon: BookOpen, module: 'accounting' },
+];
+
 const inventoryNav: NavItem[] = [
   { href: '/inventory', label: 'Stock Overview', icon: Warehouse, module: 'inventory' },
   { href: '/inventory/movements', label: 'Movements', icon: PackageSearch, module: 'inventory_movements' },
@@ -106,6 +114,7 @@ const allGroups = [
   { label: 'Masters', items: mastersNav },
   { label: 'Sales', items: salesNav },
   { label: 'Purchase', items: purchaseNav },
+  { label: 'Accounting', items: accountingNav },
   { label: 'Inventory', items: inventoryNav },
   { label: 'Reports', items: reportsNav },
   { label: 'Support', items: supportNav },

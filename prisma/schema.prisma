@@ -344,6 +344,100 @@ model TicketReply {
   @@index([ticketId])
 }
 
+// 12. Payment Voucher (Payments to Suppliers / Expenses)
+// mode: CASH | BANK | UPI | CHEQUE
+// status: DRAFT | CONFIRMED | CANCELLED
+model PaymentVoucher {
+  id              String   @id @default(cuid()) @db.NVarChar(30)
+  voucherNumber   String   @unique @db.NVarChar(30)
+  voucherDate     DateTime @default(now())
+  partyLedgerId   String   @db.NVarChar(30)
+  partyLedgerName String   @db.NVarChar(255)
+  paymentMode     String   @default("CASH") @db.NVarChar(10)
+  bankLedgerId    String?  @db.NVarChar(30)
+  bankLedgerName  String?  @db.NVarChar(255)
+  chequeNumber    String?  @db.NVarChar(30)
+  chequeDate      DateTime?
+  amount          Decimal  @db.Decimal(18, 2)
+  narration       String?  @db.NVarChar(2000)
+  status          String   @default("CONFIRMED") @db.NVarChar(15)
+  allocations     PaymentAllocation[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([partyLedgerId])
+  @@index([voucherDate])
+}
+
+model PaymentAllocation {
+  id               String         @id @default(cuid()) @db.NVarChar(30)
+  paymentVoucherId String         @db.NVarChar(30)
+  paymentVoucher   PaymentVoucher @relation(fields: [paymentVoucherId], references: [id], onDelete: Cascade)
+  billId           String         @db.NVarChar(30)
+  billNumber       String         @db.NVarChar(30)
+  billAmount       Decimal        @db.Decimal(18, 2)
+  allocatedAmount  Decimal        @db.Decimal(18, 2)
+}
+
+// 13. Receipt Voucher (Receipts from Customers)
+model ReceiptVoucher {
+  id              String   @id @default(cuid()) @db.NVarChar(30)
+  voucherNumber   String   @unique @db.NVarChar(30)
+  voucherDate     DateTime @default(now())
+  partyLedgerId   String   @db.NVarChar(30)
+  partyLedgerName String   @db.NVarChar(255)
+  paymentMode     String   @default("CASH") @db.NVarChar(10)
+  bankLedgerId    String?  @db.NVarChar(30)
+  bankLedgerName  String?  @db.NVarChar(255)
+  chequeNumber    String?  @db.NVarChar(30)
+  chequeDate      DateTime?
+  amount          Decimal  @db.Decimal(18, 2)
+  narration       String?  @db.NVarChar(2000)
+  status          String   @default("CONFIRMED") @db.NVarChar(15)
+  allocations     ReceiptAllocation[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([partyLedgerId])
+  @@index([voucherDate])
+}
+
+model ReceiptAllocation {
+  id               String         @id @default(cuid()) @db.NVarChar(30)
+  receiptVoucherId String         @db.NVarChar(30)
+  receiptVoucher   ReceiptVoucher @relation(fields: [receiptVoucherId], references: [id], onDelete: Cascade)
+  billId           String         @db.NVarChar(30)
+  billNumber       String         @db.NVarChar(30)
+  billAmount       Decimal        @db.Decimal(18, 2)
+  allocatedAmount  Decimal        @db.Decimal(18, 2)
+}
+
+// 14. Journal Voucher (Manual Entries, Adjustments, Opening Balances)
+// status: DRAFT | CONFIRMED | CANCELLED
+model JournalVoucher {
+  id            String   @id @default(cuid()) @db.NVarChar(30)
+  voucherNumber String   @unique @db.NVarChar(30)
+  voucherDate   DateTime @default(now())
+  narration     String?  @db.NVarChar(2000)
+  totalAmount   Decimal  @default(0) @db.Decimal(18, 2)
+  status        String   @default("CONFIRMED") @db.NVarChar(15)
+  entries       JournalEntry[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([voucherDate])
+}
+
+model JournalEntry {
+  id               String         @id @default(cuid()) @db.NVarChar(30)
+  journalVoucherId String         @db.NVarChar(30)
+  journalVoucher   JournalVoucher @relation(fields: [journalVoucherId], references: [id], onDelete: Cascade)
+  ledgerId         String         @db.NVarChar(30)
+  ledgerName       String         @db.NVarChar(255)
+  debitAmount      Decimal        @default(0) @db.Decimal(18, 2)
+  creditAmount     Decimal        @default(0) @db.Decimal(18, 2)
+}
+
 // 9. Announcements (Super-Admin -> Tenants)
 model Announcement {
   id          String   @id @default(cuid()) @db.NVarChar(30)
