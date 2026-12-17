@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { BizlyftLogo } from '@/components/BizlyftLogo';
 import {
-  Wrench,
   Eye,
   EyeOff,
   FileText,
@@ -114,7 +114,7 @@ export default function WelcomePage() {
                 }}
               >
                 <div className="w-12 h-12 rounded-2xl bg-[#1E3A5F] text-white flex items-center justify-center shadow-lg">
-                  <Wrench className="w-6 h-6" />
+                  <BizlyftLogo className="w-6 h-6" />
                 </div>
                 <div>
                   <h1 className="text-2xl font-bold tracking-tight text-[#1E3A5F]">Bizlyft</h1>

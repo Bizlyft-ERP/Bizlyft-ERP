@@ -2,13 +2,13 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { BizlyftLogo } from '@/components/BizlyftLogo';
 import {
   AlertTriangle,
   Building2,
   Package,
   BookOpen,
   LayoutDashboard,
-  Wrench,
   ShieldCheck,
   LogIn,
   FileText,
@@ -113,7 +113,7 @@ export function AppSidebar() {
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" render={<Link href="/" />}>
               <div className="flex size-8 items-center justify-center rounded-lg bg-white/10 text-white font-semibold text-sm shadow-sm">
-                <Wrench className="size-4" />
+                <BizlyftLogo className="size-4" />
               </div>
               <div className="grid flex-1 text-left leading-tight">
                 <span className="truncate text-sm font-semibold tracking-tight">Bizlyft</span>

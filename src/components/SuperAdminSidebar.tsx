@@ -9,7 +9,6 @@ import {
   Megaphone,
   Users,
   LogOut,
-  Wrench,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import {
