@@ -19,7 +19,7 @@ interface GstSlab {
 interface Item {
   id: string; sku: string; name: string; category: string; brand: string | null;
   hsnCode: string; baseUnit: string; purchasePrice: string; sellingPrice: string;
-  minStockLevel: number; gstSlab: GstSlab;
+  minStockLevel: number; maxStockLevel: number; gstSlab: GstSlab;
 }
 
 export default function ItemMasterPage() {
