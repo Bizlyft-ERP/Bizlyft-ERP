@@ -70,6 +70,14 @@ export async function POST(request: Request) {
       );
     }
 
+    const existing = await prisma.tenant.findUnique({ where: { companyCode } });
+    if (existing) {
+      return NextResponse.json(
+        { error: `Company code "${companyCode}" is already in use.` },
+        { status: 409 }
+      );
+    }
+
     const instance = process.env.SQL_SERVER_INSTANCE || 'SQLEXPRESS';
     const password = process.env.SQL_PASSWORD || '';
     const base = `sqlserver://localhost;database=Bizlyft-${companyCode};trustServerCertificate=true;instanceName=${instance}`;
