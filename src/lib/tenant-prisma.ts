@@ -1,6 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 import { prisma as controlPrisma } from './prisma';
 import { getSession } from './auth';
+import { trackApiCall } from './usage-tracker';
 
 const tenantClients = new Map<string, PrismaClient>();
 
@@ -56,5 +57,6 @@ export async function getActiveDb(): Promise<{
   }
 
   const connectionString = buildTenantConnectionString(session.companyCode);
+  trackApiCall(session.companyCode).catch(() => {});
   return { db: getPrismaForDatabase(connectionString) };
 }

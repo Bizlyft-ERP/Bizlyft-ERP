@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/sonner";
 import { AnnouncementBanner } from "@/components/AnnouncementBanner";
 import { ChatWidget } from "@/components/ChatWidget";
+import { RouteGuard } from "@/components/RouteGuard";
 
 const jakarta = Plus_Jakarta_Sans({subsets:['latin'],variable:'--font-sans',weight:['400','500','600','700']});
 
@@ -36,7 +37,7 @@ export default function RootLayout({
               </header>
               <main className="flex-1 p-6 max-w-7xl mx-auto w-full">
                 <AnnouncementBanner />
-                {children}
+                <RouteGuard>{children}</RouteGuard>
               </main>
             </SidebarInset>
           </SidebarProvider>

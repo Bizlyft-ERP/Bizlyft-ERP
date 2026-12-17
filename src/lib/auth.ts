@@ -9,6 +9,7 @@ export interface SessionPayload {
   username: string;
   companyCode?: string;
   tenantId?: string;
+  modules?: string[];
   exp: number;
 }
 

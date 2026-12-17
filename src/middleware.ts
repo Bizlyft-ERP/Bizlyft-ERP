@@ -7,10 +7,48 @@ const SUPER_ADMIN_PATHS = [
   '/super-admin/dashboard',
   '/super-admin/activity',
   '/super-admin/announcements',
-  '/api/super-admin/dashboard',
-  '/api/super-admin/activity',
-  '/api/super-admin/announcements',
+  '/super-admin/tickets',
+  '/super-admin/usage',
+  '/api/super-admin/',
 ];
+
+// Map route prefixes to RBAC module keys
+const ROUTE_MODULE_MAP: [string, string][] = [
+  ['/masters/company', 'company'],
+  ['/masters/items', 'items'],
+  ['/masters/ledgers', 'ledgers'],
+  ['/api/companies', 'company'],
+  ['/api/items', 'items'],
+  ['/api/ledgers', 'ledgers'],
+  ['/api/gst-slabs', 'items'],
+  ['/sales/enquiry', 'sales_enquiry'],
+  ['/sales/quotation', 'sales_quotation'],
+  ['/sales/proforma', 'sales_proforma'],
+  ['/sales/challan', 'sales_challan'],
+  ['/sales/invoice', 'sales_invoice'],
+  ['/sales/return', 'sales_return'],
+  ['/api/sales', 'sales_invoice'],
+  ['/purchase/order', 'purchase_order'],
+  ['/purchase/grn', 'purchase_grn'],
+  ['/purchase/invoice', 'purchase_invoice'],
+  ['/purchase/return', 'purchase_return'],
+  ['/api/purchase', 'purchase_order'],
+  ['/inventory', 'inventory'],
+  ['/api/inventory', 'inventory'],
+  ['/reports', 'reports'],
+  ['/api/reports', 'reports'],
+  ['/support', 'support'],
+  ['/api/tickets', 'support'],
+  ['/settings', 'settings'],
+  ['/api/rbac', 'settings'],
+];
+
+function getRequiredModule(pathname: string): string | null {
+  for (const [prefix, mod] of ROUTE_MODULE_MAP) {
+    if (pathname === prefix || pathname.startsWith(prefix + '/')) return mod;
+  }
+  return null;
+}
 
 function base64urlDecode(str: string): Uint8Array {
   const padded = str.replace(/-/g, '+').replace(/_/g, '/');
@@ -67,17 +105,33 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const isProtected = SUPER_ADMIN_PATHS.some((p) => pathname.startsWith(p));
-  if (!isProtected) return NextResponse.next();
-
   const token = request.cookies.get(SESSION_COOKIE)?.value;
   const session = await verifyToken(token);
 
-  if (!session || session.role !== 'SUPER_ADMIN') {
-    if (pathname.startsWith('/api/')) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  // Super admin paths
+  const isSuperAdmin = SUPER_ADMIN_PATHS.some((p) => pathname.startsWith(p));
+  if (isSuperAdmin) {
+    if (!session || session.role !== 'SUPER_ADMIN') {
+      if (pathname.startsWith('/api/')) {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      }
+      return NextResponse.redirect(new URL('/super-admin/login', request.url));
     }
-    return NextResponse.redirect(new URL('/super-admin/login', request.url));
+    return NextResponse.next();
+  }
+
+  // Always allow the permissions check endpoint
+  if (pathname === '/api/rbac/my-permissions') return NextResponse.next();
+
+  // Module-level permission check for tenant users with restricted roles
+  const requiredModule = getRequiredModule(pathname);
+  if (requiredModule && session?.role === 'TENANT_USER' && session.modules) {
+    if (!session.modules.includes(requiredModule)) {
+      if (pathname.startsWith('/api/')) {
+        return NextResponse.json({ error: 'Access denied' }, { status: 403 });
+      }
+      return NextResponse.redirect(new URL('/?denied=1', request.url));
+    }
   }
 
   return NextResponse.next();
@@ -86,11 +140,24 @@ export async function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     '/',
-    '/super-admin/dashboard/:path*',
-    '/super-admin/activity/:path*',
-    '/super-admin/announcements/:path*',
-    '/api/super-admin/dashboard/:path*',
-    '/api/super-admin/activity/:path*',
-    '/api/super-admin/announcements/:path*',
+    '/masters/:path*',
+    '/sales/:path*',
+    '/purchase/:path*',
+    '/inventory/:path*',
+    '/reports/:path*',
+    '/support/:path*',
+    '/settings/:path*',
+    '/super-admin/:path*',
+    '/api/super-admin/:path*',
+    '/api/companies/:path*',
+    '/api/items/:path*',
+    '/api/ledgers/:path*',
+    '/api/gst-slabs/:path*',
+    '/api/sales/:path*',
+    '/api/purchase/:path*',
+    '/api/inventory/:path*',
+    '/api/reports/:path*',
+    '/api/tickets/:path*',
+    '/api/rbac/:path*',
   ],
 };

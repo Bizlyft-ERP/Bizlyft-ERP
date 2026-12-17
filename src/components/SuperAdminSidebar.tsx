@@ -32,6 +32,7 @@ const adminNav = [
   { href: '/super-admin/activity', label: 'Activity Log', icon: Activity },
   { href: '/super-admin/announcements', label: 'Announcements', icon: Megaphone },
   { href: '/super-admin/tickets', label: 'Support Tickets', icon: MessageSquare },
+  { href: '/super-admin/usage', label: 'Usage Analytics', icon: Users },
 ];
 
 function isActive(pathname: string, href: string) {

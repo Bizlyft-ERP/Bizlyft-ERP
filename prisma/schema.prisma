@@ -251,6 +251,47 @@ model StockBalance {
   @@index([itemId])
 }
 
+// RBAC — Custom Roles & Permissions (per tenant DB)
+model TenantUser {
+  id        String   @id @default(cuid()) @db.NVarChar(30)
+  username  String   @db.NVarChar(50)
+  password  String   @db.NVarChar(255)
+  fullName  String   @db.NVarChar(100)
+  email     String?  @db.NVarChar(255)
+  roleId    String   @db.NVarChar(30)
+  active    Boolean  @default(true)
+  lastLogin DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  role      Role     @relation(fields: [roleId], references: [id])
+
+  @@unique([username])
+}
+
+model Role {
+  id          String   @id @default(cuid()) @db.NVarChar(30)
+  name        String   @db.NVarChar(50)
+  description String?  @db.NVarChar(255)
+  isSystem    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  permissions RolePermission[]
+  users       TenantUser[]
+
+  @@unique([name])
+}
+
+model RolePermission {
+  id         String @id @default(cuid()) @db.NVarChar(30)
+  roleId     String @db.NVarChar(30)
+  module     String @db.NVarChar(50)
+  permission String @db.NVarChar(20) // VIEW | CREATE | EDIT | DELETE | FULL
+  role       Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, module])
+  @@index([roleId])
+}
+
 // 4. Multi-Tenant Control Plane (Super-Admin)
 // plan: MONTHLY | ANNUAL
 // status: ACTIVE | SUSPENDED
@@ -334,4 +375,20 @@ model ActivityLog {
   @@index([tenantId])
   @@index([action])
   @@index([createdAt])
+}
+
+// 10. Tenant Usage Analytics (Super-Admin)
+model UsageLog {
+  id          String   @id @default(cuid()) @db.NVarChar(30)
+  companyCode String   @db.NVarChar(20)
+  date        DateTime @db.Date
+  apiCalls    Int      @default(0)
+  activeUsers Int      @default(0)
+  storageKb   BigInt   @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([companyCode, date])
+  @@index([companyCode])
+  @@index([date])
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { BizlyftLogo } from '@/components/BizlyftLogo';
@@ -26,6 +27,8 @@ import {
   PackageSearch,
   LogOut,
   MessageSquare,
+  Shield,
+  Users,
   FileSpreadsheet,
   Calculator,
   Scale,
@@ -45,53 +48,70 @@ import {
   SidebarRail,
 } from '@/components/ui/sidebar';
 
-const mastersNav = [
-  { href: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/masters/company', label: 'Company', icon: Building2 },
-  { href: '/masters/items', label: 'Items & GST', icon: Package },
-  { href: '/masters/ledgers', label: 'Ledgers', icon: BookOpen },
+type NavItem = { href: string; label: string; icon: React.ComponentType; module?: string };
+
+const mastersNav: NavItem[] = [
+  { href: '/', label: 'Dashboard', icon: LayoutDashboard, module: 'dashboard' },
+  { href: '/masters/company', label: 'Company', icon: Building2, module: 'company' },
+  { href: '/masters/items', label: 'Items & GST', icon: Package, module: 'items' },
+  { href: '/masters/ledgers', label: 'Ledgers', icon: BookOpen, module: 'ledgers' },
 ];
 
-const salesNav = [
-  { href: '/sales/enquiry', label: 'Enquiry', icon: ClipboardList },
-  { href: '/sales/quotation', label: 'Quotation', icon: FileText },
-  { href: '/sales/proforma', label: 'Proforma', icon: FileCheck },
-  { href: '/sales/challan', label: 'Challan', icon: Truck },
-  { href: '/sales/invoice', label: 'Invoice', icon: Receipt },
-  { href: '/sales/return', label: 'Return', icon: ArrowLeftRight },
+const salesNav: NavItem[] = [
+  { href: '/sales/enquiry', label: 'Enquiry', icon: ClipboardList, module: 'sales_enquiry' },
+  { href: '/sales/quotation', label: 'Quotation', icon: FileText, module: 'sales_quotation' },
+  { href: '/sales/proforma', label: 'Proforma', icon: FileCheck, module: 'sales_proforma' },
+  { href: '/sales/challan', label: 'Challan', icon: Truck, module: 'sales_challan' },
+  { href: '/sales/invoice', label: 'Invoice', icon: Receipt, module: 'sales_invoice' },
+  { href: '/sales/return', label: 'Return', icon: ArrowLeftRight, module: 'sales_return' },
 ];
 
-const purchaseNav = [
-  { href: '/purchase/order', label: 'Order', icon: ShoppingCart },
-  { href: '/purchase/grn', label: 'GRN', icon: ClipboardCheck },
-  { href: '/purchase/invoice', label: 'Invoice', icon: Receipt },
-  { href: '/purchase/return', label: 'Return', icon: ArrowLeftRight },
+const purchaseNav: NavItem[] = [
+  { href: '/purchase/order', label: 'Order', icon: ShoppingCart, module: 'purchase_order' },
+  { href: '/purchase/grn', label: 'GRN', icon: ClipboardCheck, module: 'purchase_grn' },
+  { href: '/purchase/invoice', label: 'Invoice', icon: Receipt, module: 'purchase_invoice' },
+  { href: '/purchase/return', label: 'Return', icon: ArrowLeftRight, module: 'purchase_return' },
 ];
 
-const inventoryNav = [
-  { href: '/inventory', label: 'Stock Overview', icon: Warehouse },
-  { href: '/inventory/movements', label: 'Movements', icon: PackageSearch },
-  { href: '/inventory/alerts', label: 'Stock Alerts', icon: AlertTriangle },
+const inventoryNav: NavItem[] = [
+  { href: '/inventory', label: 'Stock Overview', icon: Warehouse, module: 'inventory' },
+  { href: '/inventory/movements', label: 'Movements', icon: PackageSearch, module: 'inventory_movements' },
+  { href: '/inventory/alerts', label: 'Stock Alerts', icon: AlertTriangle, module: 'inventory' },
 ];
 
-const reportsNav = [
-  { href: '/reports/gstr1', label: 'GSTR-1', icon: TrendingUp },
-  { href: '/reports/gstr3b', label: 'GSTR-3B', icon: BarChart3 },
-  { href: '/reports/gstr2-recon', label: 'GSTR-2 Recon', icon: Scale },
-  { href: '/reports/hsn-summary', label: 'HSN Summary', icon: FileSpreadsheet },
-  { href: '/reports/tax-summary', label: 'Tax Summary', icon: Calculator },
-  { href: '/reports/aging', label: 'Credit Aging', icon: Clock },
+const reportsNav: NavItem[] = [
+  { href: '/reports/gstr1', label: 'GSTR-1', icon: TrendingUp, module: 'reports' },
+  { href: '/reports/gstr3b', label: 'GSTR-3B', icon: BarChart3, module: 'reports' },
+  { href: '/reports/gstr2-recon', label: 'GSTR-2 Recon', icon: Scale, module: 'reports' },
+  { href: '/reports/hsn-summary', label: 'HSN Summary', icon: FileSpreadsheet, module: 'reports' },
+  { href: '/reports/tax-summary', label: 'Tax Summary', icon: Calculator, module: 'reports' },
+  { href: '/reports/aging', label: 'Credit Aging', icon: Clock, module: 'reports' },
 ];
 
-const supportNav = [
-  { href: '/support', label: 'Support Tickets', icon: MessageSquare },
+const supportNav: NavItem[] = [
+  { href: '/support', label: 'Support Tickets', icon: MessageSquare, module: 'support' },
 ];
 
-const accessNav = [
+const settingsNav: NavItem[] = [
+  { href: '/settings/roles', label: 'Roles & Permissions', icon: Shield, module: 'settings' },
+  { href: '/settings/users', label: 'Users', icon: Users, module: 'settings' },
+];
+
+const accessNav: NavItem[] = [
   { href: '/login', label: 'Customer Login', icon: LogIn },
   { href: '/super-admin', label: 'Super Admin', icon: ShieldCheck },
 ];
 
+const allGroups = [
+  { label: 'Masters', items: mastersNav },
+  { label: 'Sales', items: salesNav },
+  { label: 'Purchase', items: purchaseNav },
+  { label: 'Inventory', items: inventoryNav },
+  { label: 'Reports', items: reportsNav },
+  { label: 'Support', items: supportNav },
+  { label: 'Settings', items: settingsNav },
+  { label: 'Access', items: accessNav },
+];
 
 function isActive(pathname: string, href: string) {
   if (href === '/') return pathname === '/';
@@ -102,15 +122,29 @@ function isActive(pathname: string, href: string) {
 export function AppSidebar() {
   const pathname = usePathname();
   const router = useRouter();
-  const navGroups = [
-    { label: 'Masters', items: mastersNav },
-    { label: 'Sales', items: salesNav },
-    { label: 'Purchase', items: purchaseNav },
-    { label: 'Inventory', items: inventoryNav },
-    { label: 'Reports', items: reportsNav },
-    { label: 'Support', items: supportNav },
-    { label: 'Access', items: accessNav },
-  ];
+  const [allowedModules, setAllowedModules] = useState<Set<string> | null>(null);
+
+  useEffect(() => {
+    fetch('/api/rbac/my-permissions')
+      .then((r) => r.ok ? r.json() : null)
+      .then((data) => {
+        if (!data) return;
+        if (data.isAdmin) { setAllowedModules(null); return; }
+        setAllowedModules(new Set(data.permissions.map((p: { module: string }) => p.module)));
+      })
+      .catch(() => {});
+  }, []);
+
+  const navGroups = allGroups
+    .map((g) => ({
+      ...g,
+      items: g.items.filter((item) => {
+        if (!item.module) return true; // no module = always visible (Access group)
+        if (allowedModules === null) return true; // admin = all visible
+        return allowedModules.has(item.module);
+      }),
+    }))
+    .filter((g) => g.items.length > 0);
 
   return (
     <Sidebar collapsible="icon" className="border-r-0">
