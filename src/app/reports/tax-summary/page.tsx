@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { TrendingUp, Calculator } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -19,16 +19,6 @@ interface Report {
   annualTotal: { outputTax: number; inputTax: number; netPayable: number };
 }
 
-function fyOptions(): { value: number; label: string }[] {
-  const now = new Date();
-  const current = now.getMonth() + 1 >= 4 ? now.getFullYear() : now.getFullYear() - 1;
-  const opts = [];
-  for (let y = current - 2; y <= current + 1; y++) {
-    opts.push({ value: y, label: `${y}-${String(y + 1).slice(2)}` });
-  }
-  return opts;
-}
-
 function NetCell({ value }: { value: number }) {
   const cls = value < 0 ? 'text-[var(--color-success)]' : value > 0 ? 'text-destructive' : '';
   return <span className={cls}>₹{Math.abs(value).toFixed(2)}{value < 0 ? ' (R)' : ''}</span>;
@@ -39,6 +29,15 @@ export default function TaxSummaryPage() {
   const [report, setReport] = useState<Report | null>(null);
   const [loading, setLoading] = useState(true);
   const [ready, setReady] = useState(false);
+  const fyOpts = useMemo(() => {
+    const now = new Date();
+    const current = now.getMonth() + 1 >= 4 ? now.getFullYear() : now.getFullYear() - 1;
+    const opts = [];
+    for (let y = current - 2; y <= current + 1; y++) {
+      opts.push({ value: y, label: `${y}-${String(y + 1).slice(2)}` });
+    }
+    return opts;
+  }, []);
 
   useEffect(() => {
     const now = new Date();
@@ -72,7 +71,7 @@ export default function TaxSummaryPage() {
         <div className="flex items-center gap-2">
           <select value={fyYear} onChange={(e) => setFyYear(Number(e.target.value))}
             className="flex h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs">
-            {fyOptions().map((o) => <option key={o.value} value={o.value}>FY {o.label}</option>)}
+            {fyOpts.map((o) => <option key={o.value} value={o.value}>FY {o.label}</option>)}
           </select>
           <Button variant="outline" onClick={() => loadReport(fyYear)}>
             <TrendingUp className="w-3.5 h-3.5" /> Refresh

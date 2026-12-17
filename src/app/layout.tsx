@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-export const dynamic = 'force-dynamic';
 import './globals.css';
 import { AppSidebar } from '@/components/AppSidebar';
 import { SidebarProvider, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';

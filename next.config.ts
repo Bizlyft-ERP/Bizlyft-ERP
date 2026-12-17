@@ -3,7 +3,6 @@ import type { NextConfig } from "next";
 const API_SERVER = process.env.API_SERVER_URL || "http://localhost:3000";
 
 const nextConfig: NextConfig = {
-  partialPrefetching: true,
   async rewrites() {
     if (!process.env.API_SERVER_URL) return [];
     return [
