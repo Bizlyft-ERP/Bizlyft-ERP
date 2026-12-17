@@ -27,6 +27,7 @@ import {
   TrendingUp,
   Clock,
   PackageSearch,
+  Landmark,
   LogOut,
   MessageSquare,
   Shield,
@@ -87,6 +88,13 @@ const inventoryNav: NavItem[] = [
   { href: '/inventory/alerts', label: 'Stock Alerts', icon: AlertTriangle, module: 'inventory' },
 ];
 
+const financialReportsNav: NavItem[] = [
+  { href: '/reports/trial-balance', label: 'Trial Balance', icon: Scale, module: 'reports' },
+  { href: '/reports/profit-loss', label: 'Profit & Loss', icon: TrendingUp, module: 'reports' },
+  { href: '/reports/balance-sheet', label: 'Balance Sheet', icon: Landmark, module: 'reports' },
+  { href: '/reports/ledger-statement', label: 'Ledger Statement', icon: BookOpen, module: 'reports' },
+];
+
 const reportsNav: NavItem[] = [
   { href: '/reports/gstr1', label: 'GSTR-1', icon: TrendingUp, module: 'reports' },
   { href: '/reports/gstr3b', label: 'GSTR-3B', icon: BarChart3, module: 'reports' },
@@ -116,7 +124,8 @@ const allGroups = [
   { label: 'Purchase', items: purchaseNav },
   { label: 'Accounting', items: accountingNav },
   { label: 'Inventory', items: inventoryNav },
-  { label: 'Reports', items: reportsNav },
+  { label: 'Financial Reports', items: financialReportsNav },
+  { label: 'GST Reports', items: reportsNav },
   { label: 'Support', items: supportNav },
   { label: 'Settings', items: settingsNav },
   { label: 'Access', items: accessNav },
