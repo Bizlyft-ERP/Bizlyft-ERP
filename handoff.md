@@ -4,7 +4,8 @@
 - **App**: Next.js (App Router) + TypeScript + Tailwind CSS + Prisma ORM (v6)
 - **Design System**: Navy palette (`#1E3A5F` primary, `#059669` accent, `#F8FAFC` bg), Plus Jakarta Sans, dense layout (8/10)
 - **Local Dev DB**: SQLite (`prisma/dev.db` as Control Plane + `prisma/tenants/tenant_<CODE>.db` per customer)
-- **Production Target**: Supabase PostgreSQL
+- **Production Target**: Vercel + Turso (cloud) or Self-hosted (SQL Server Express + Crystal Reports)
+- **GitHub**: `Bizlyft-ERP/Bizlyft-ERP` (private)
 - **Dev Server**: `npm run dev` → `http://localhost:3000`
 
 ## Completed Modules
@@ -32,7 +33,8 @@
 6. **Inventory & Warehouse Management**:
    - Stock Overview (`/inventory`): stat cards + items table with low-stock badges
    - Stock Movements (`/inventory/movements`): movement log + manual adjustment form
-   - APIs: `/api/inventory`, `/api/inventory/movements`
+   - Stock Alerts (`/inventory/alerts`): min/max stock level monitoring with Out of Stock, Low Stock, Overstock detection
+   - APIs: `/api/inventory`, `/api/inventory/movements`, `/api/inventory/alerts`
    - Auto stock movements wired: Invoice/GRN → STOCK_IN/OUT, with reverse on edit/delete
    - Shared helper: `src/lib/stock-movements.ts`
 7. **GST Reports & Credit Aging**:
@@ -42,7 +44,8 @@
 
 ## Next Modules to Build
 1. **Payment Receipts & Vouchers** (receipt against invoice, payment against purchase)
-2. **Supabase Migration** (switch `prisma/schema.prisma` provider to `postgresql` with Supabase `DATABASE_URL` & `DIRECT_URL`)
+2. **Report Engine Phase 1** (`@react-pdf/renderer` built-in templates for invoices, challans, POs)
+3. **Deployment** (Vercel + Turso for cloud, or self-hosted with Coolify + SQL Server Express)
 
 ## Documentation Policy
 Update `docs/`, `memory.md`, `changelog.md`, and `handoff.md` on every code change or feature addition.

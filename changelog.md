@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.0.0] - 2026-12-17
+### Changed
+- **Rebrand**: Renamed from "53 ERP" to "Bizlyft" across all 26 files (source, docs, config)
+- **Tagline**: "Bizlyft — Lifting Your Business"
+- **Subtitle**: "Hardware & Tools" → "Business Management"
+- **Package name**: `erp-temp` → `bizlyft`
+- **Gitignore**: Added `prisma/dev.db` to prevent database from being committed
+- **GitHub**: Pushed to `Bizlyft-ERP/Bizlyft-ERP` (private repo)
+
+### Added
+- **Deployment plan** (`deployment_plan.md`): Full comparison of free hosting options (Vercel + Turso, Render, Cloudflare, Firebase, Railway, Fly.io); self-hosted option with Crystal Reports + SQL Server Express; Coolify as self-hosted PaaS
+- **Report engine plan** (`plan.md`): Added Crystal Reports (Option E) with multi-tenant template management, pre-requisites for all phases, scaling considerations
+
 ## [0.9.0] - 2026-12-11
 ### Added
 - **Stock Alerts** (`/inventory/alerts`): Min/max stock level monitoring with Out of Stock, Low Stock, and Overstock detection; clickable KPI filter cards; alert details table
