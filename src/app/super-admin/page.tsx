@@ -26,6 +26,7 @@ export default function SuperAdminPortalPage() {
   const [showForm, setShowForm] = useState(false);
   const [error, setError] = useState('');
   const [form, setForm] = useState({ companyName: '', companyCode: '', adminUser: '', adminPassword: '', plan: 'MONTHLY' as 'MONTHLY' | 'ANNUAL' });
+  const [codeError, setCodeError] = useState('');
 
   async function loadTenants() {
     setLoading(true);
@@ -40,11 +41,13 @@ export default function SuperAdminPortalPage() {
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault(); setError('');
+    const code = form.companyCode.trim();
+    if (tenants.some((t) => t.companyCode === code)) { setCodeError(`Code "${code}" is already in use.`); return; }
     const res = await fetch('/api/super-admin/tenants', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) });
     const data = await res.json();
     if (!res.ok) { setError(data.error || 'Failed to provision database'); toast.error(data.error || 'Failed to provision database'); return; }
     toast.success('Customer database provisioned');
-    setShowForm(false); setForm({ companyName: '', companyCode: '', adminUser: '', adminPassword: '', plan: 'MONTHLY' });
+    setShowForm(false); setForm({ companyName: '', companyCode: '', adminUser: '', adminPassword: '', plan: 'MONTHLY' }); setCodeError('');
     await loadTenants();
   }
 
@@ -79,7 +82,11 @@ export default function SuperAdminPortalPage() {
               {error && <div className="p-3 rounded-lg bg-destructive/10 text-destructive text-sm">{error}</div>}
               <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
                 <div className="space-y-1.5"><Label className="text-xs">Company Name *</Label><Input value={form.companyName} onChange={(e) => setForm({ ...form, companyName: e.target.value })} placeholder="Apex Hardware" required /></div>
-                <div className="space-y-1.5"><Label className="text-xs">Company Code Suffix *</Label><Input value={form.companyCode} onChange={(e) => setForm({ ...form, companyCode: e.target.value.toUpperCase() })} placeholder="APEX" required className="font-mono uppercase" /></div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs">Company Code Suffix *</Label>
+                  <Input value={form.companyCode} onChange={(e) => { setForm({ ...form, companyCode: e.target.value.toUpperCase() }); setCodeError(''); }} onBlur={() => { const code = form.companyCode.trim(); if (code && tenants.some((t) => t.companyCode === code)) setCodeError(`Code "${code}" is already in use.`); }} placeholder="APEX" required className={`font-mono uppercase ${codeError ? 'border-destructive' : ''}`} />
+                  {codeError && <p className="text-xs text-destructive">{codeError}</p>}
+                </div>
                 <div className="space-y-1.5"><Label className="text-xs">Admin Username *</Label><Input value={form.adminUser} onChange={(e) => setForm({ ...form, adminUser: e.target.value })} placeholder="rahul" required /></div>
                 <div className="space-y-1.5"><Label className="text-xs">Admin Password *</Label><Input type="password" value={form.adminPassword} onChange={(e) => setForm({ ...form, adminPassword: e.target.value })} required /></div>
                 <div className="space-y-1.5">
