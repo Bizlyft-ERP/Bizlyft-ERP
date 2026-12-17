@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import { getActiveDb } from '@/lib/tenant-prisma';
-import { PurchaseDocumentType } from '@prisma/client';
 
 export async function GET(request: Request) {
   try {
@@ -8,7 +7,7 @@ export async function GET(request: Request) {
     if (error) return NextResponse.json({ error }, { status: status || 403 });
 
     const { searchParams } = new URL(request.url);
-    const docType = searchParams.get('docType') as PurchaseDocumentType | null;
+    const docType = searchParams.get('docType');
 
     const items = await db.purchaseDocumentItem.findMany({
       where: docType ? { purchaseDocument: { docType } } : undefined,

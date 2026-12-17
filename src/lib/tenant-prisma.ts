@@ -16,9 +16,9 @@ export function getPrismaForDatabase(databaseUrl: string): PrismaClient {
 }
 
 function buildTenantConnectionString(companyCode: string): string {
-  const server = process.env.SQL_SERVER_HOST || 'localhost\\SQLEXPRESS';
+  const instance = process.env.SQL_SERVER_INSTANCE || 'SQLEXPRESS';
   const password = process.env.SQL_PASSWORD || '';
-  const base = `sqlserver://${server};database=Bizlyft-${companyCode};trustServerCertificate=true`;
+  const base = `sqlserver://localhost;database=Bizlyft-${companyCode};trustServerCertificate=true;instanceName=${instance}`;
   return password
     ? `${base};user=sa;password=${password}`
     : `${base};integratedSecurity=true`;

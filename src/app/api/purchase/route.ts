@@ -1,9 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getActiveDb } from '@/lib/tenant-prisma';
-import { PurchaseDocumentType } from '@prisma/client';
 import { createStockMovements } from '@/lib/stock-movements';
 
-const PREFIX_MAP: Record<PurchaseDocumentType, string> = {
+const PREFIX_MAP: Record<string, string> = {
   PURCHASE_ORDER: 'PO-',
   GOODS_RECEIPT_NOTE: 'GRN-',
   PURCHASE_INVOICE: 'PINV-',
@@ -16,7 +15,7 @@ export async function GET(request: Request) {
     if (error) return NextResponse.json({ error }, { status: status || 403 });
 
     const { searchParams } = new URL(request.url);
-    const docType = searchParams.get('docType') as PurchaseDocumentType | null;
+    const docType = searchParams.get('docType') as string | null;
 
     const docs = await db.purchaseDocument.findMany({
       where: docType ? { docType } : undefined,
@@ -37,7 +36,7 @@ export async function POST(request: Request) {
     if (error) return NextResponse.json({ error }, { status: status || 403 });
 
     const body = await request.json();
-    const docType = (body.docType || 'PURCHASE_ORDER') as PurchaseDocumentType;
+    const docType = (body.docType || 'PURCHASE_ORDER') as string;
     const supplierName = (body.supplierName || '').trim();
     const isInterState = Boolean(body.isInterState);
     const rawItems = Array.isArray(body.items) ? body.items : [];

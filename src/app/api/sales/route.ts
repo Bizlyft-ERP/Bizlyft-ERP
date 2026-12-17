@@ -1,9 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getActiveDb } from '@/lib/tenant-prisma';
-import { SalesDocumentType } from '@prisma/client';
 import { createStockMovements } from '@/lib/stock-movements';
 
-const PREFIX_MAP: Record<SalesDocumentType, string> = {
+const PREFIX_MAP: Record<string, string> = {
   SALES_ENQUIRY: 'ENQ-',
   SALES_QUOTATION: 'QTN-',
   PROFORMA_INVOICE: 'PI-',
@@ -18,7 +17,7 @@ export async function GET(request: Request) {
     if (error) return NextResponse.json({ error }, { status: status || 403 });
 
     const { searchParams } = new URL(request.url);
-    const docType = searchParams.get('docType') as SalesDocumentType | null;
+    const docType = searchParams.get('docType') as string | null;
 
     const docs = await db.salesDocument.findMany({
       where: docType ? { docType } : undefined,
@@ -39,7 +38,7 @@ export async function POST(request: Request) {
     if (error) return NextResponse.json({ error }, { status: status || 403 });
 
     const body = await request.json();
-    const docType = (body.docType || 'SALES_INVOICE') as SalesDocumentType;
+    const docType = (body.docType || 'SALES_INVOICE') as string;
     const billingChannel = body.billingChannel === 'B2C' ? 'B2C' : 'B2B';
     const customerName = (body.customerName || '').trim() || (billingChannel === 'B2C' ? 'Walk-in Customer' : '');
     const isInterState = Boolean(body.isInterState);

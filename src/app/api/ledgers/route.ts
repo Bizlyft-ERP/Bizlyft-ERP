@@ -1,13 +1,12 @@
 import { NextResponse } from 'next/server';
 import { getActiveDb } from '@/lib/tenant-prisma';
-import { LedgerType } from '@prisma/client';
 
 export async function GET(request: Request) {
   try {
     const { db, error, status } = await getActiveDb();
     if (error) return NextResponse.json({ error }, { status: status || 403 });
     const { searchParams } = new URL(request.url);
-    const typeParam = searchParams.get('type') as LedgerType | null;
+    const typeParam = searchParams.get('type');
 
     const ledgers = await db.ledger.findMany({
       where: typeParam ? { type: typeParam } : undefined,

@@ -74,72 +74,45 @@ model Item {
 }
 
 // 3. Ledger Master
-enum LedgerType {
-  CUSTOMER
-  SUPPLIER
-  GENERAL_LEDGER
-}
-
-enum BalanceType {
-  DR
-  CR
-}
-
+// type: CUSTOMER | SUPPLIER | GENERAL_LEDGER
+// openingBalanceType: DR | CR
 model Ledger {
-  id                 String      @id @default(cuid()) @db.NVarChar(30)
-  code               String      @unique @db.NVarChar(30)
-  name               String      @db.NVarChar(255)
-  type               LedgerType
-  groupName          String      @db.NVarChar(100)
-  gstin              String?     @db.NVarChar(15)
-  pan                String?     @db.NVarChar(10)
-  stateCode          String?     @db.NVarChar(2)
-  stateName          String?     @db.NVarChar(50)
-  address            String?     @db.NVarChar(500)
-  city               String?     @db.NVarChar(100)
-  pincode            String?     @db.NVarChar(6)
-  phone              String?     @db.NVarChar(15)
-  email              String?     @db.NVarChar(255)
-  creditLimit        Decimal     @default(0) @db.Decimal(18, 2)
-  creditDays         Int         @default(0)
-  openingBalance     Decimal     @default(0) @db.Decimal(18, 2)
-  openingBalanceType BalanceType @default(DR)
-  isInterState       Boolean     @default(false)
-  isActive           Boolean     @default(true)
-  createdAt          DateTime    @default(now())
-  updatedAt          DateTime    @updatedAt
+  id                 String   @id @default(cuid()) @db.NVarChar(30)
+  code               String   @unique @db.NVarChar(30)
+  name               String   @db.NVarChar(255)
+  type               String   @db.NVarChar(20)
+  groupName          String   @db.NVarChar(100)
+  gstin              String?  @db.NVarChar(15)
+  pan                String?  @db.NVarChar(10)
+  stateCode          String?  @db.NVarChar(2)
+  stateName          String?  @db.NVarChar(50)
+  address            String?  @db.NVarChar(500)
+  city               String?  @db.NVarChar(100)
+  pincode            String?  @db.NVarChar(6)
+  phone              String?  @db.NVarChar(15)
+  email              String?  @db.NVarChar(255)
+  creditLimit        Decimal  @default(0) @db.Decimal(18, 2)
+  creditDays         Int      @default(0)
+  openingBalance     Decimal  @default(0) @db.Decimal(18, 2)
+  openingBalanceType String   @default("DR") @db.NVarChar(2)
+  isInterState       Boolean  @default(false)
+  isActive           Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
 
   @@index([type])
   @@index([groupName])
 }
 
 // 5. Sales & GST Billing
-enum SalesDocumentType {
-  SALES_ENQUIRY
-  SALES_QUOTATION
-  PROFORMA_INVOICE
-  SALES_CHALLAN
-  SALES_INVOICE
-  SALES_RETURN
-}
-
-enum BillingChannel {
-  B2B
-  B2C
-}
-
-enum SalesStatus {
-  DRAFT
-  ISSUED
-  PAID
-  CANCELLED
-}
-
+// docType: SALES_ENQUIRY | SALES_QUOTATION | PROFORMA_INVOICE | SALES_CHALLAN | SALES_INVOICE | SALES_RETURN
+// billingChannel: B2B | B2C
+// status: DRAFT | ISSUED | PAID | CANCELLED
 model SalesDocument {
   id                     String              @id @default(cuid()) @db.NVarChar(30)
   docNumber              String              @unique @db.NVarChar(30)
-  docType                SalesDocumentType
-  billingChannel         BillingChannel      @default(B2B)
+  docType                String              @db.NVarChar(20)
+  billingChannel         String              @default("B2B") @db.NVarChar(3)
   docDate                DateTime            @default(now())
   dueDate                DateTime?
   customerId             String?             @db.NVarChar(30)
@@ -156,7 +129,7 @@ model SalesDocument {
   grandTotal             Decimal             @default(0) @db.Decimal(18, 2)
   notes                  String?             @db.NVarChar(2000)
   sourceDocId            String?             @db.NVarChar(30)
-  status                 SalesStatus         @default(ISSUED)
+  status                 String              @default("ISSUED") @db.NVarChar(20)
   items                  SalesDocumentItem[]
   createdAt              DateTime            @default(now())
   updatedAt              DateTime            @updatedAt
@@ -202,17 +175,11 @@ model LedgerItemRate {
 }
 
 // 7. Purchase Module
-enum PurchaseDocumentType {
-  PURCHASE_ORDER
-  GOODS_RECEIPT_NOTE
-  PURCHASE_INVOICE
-  PURCHASE_RETURN
-}
-
+// docType: PURCHASE_ORDER | GOODS_RECEIPT_NOTE | PURCHASE_INVOICE | PURCHASE_RETURN
 model PurchaseDocument {
   id                     String               @id @default(cuid()) @db.NVarChar(30)
   docNumber              String               @unique @db.NVarChar(30)
-  docType                PurchaseDocumentType
+  docType                String               @db.NVarChar(20)
   docDate                DateTime             @default(now())
   dueDate                DateTime?
   supplierId             String?              @db.NVarChar(30)
@@ -259,22 +226,17 @@ model PurchaseDocumentItem {
 }
 
 // 8. Inventory & Stock Management
-enum MovementType {
-  STOCK_IN
-  STOCK_OUT
-  ADJUSTMENT
-}
-
+// movementType: STOCK_IN | STOCK_OUT | ADJUSTMENT
 model StockMovement {
-  id            String       @id @default(cuid()) @db.NVarChar(30)
-  itemId        String       @db.NVarChar(30)
-  movementType  MovementType
-  quantity      Decimal      @db.Decimal(18, 4)
-  reference     String       @db.NVarChar(30)
-  referenceType String       @db.NVarChar(30)
-  referenceId   String       @db.NVarChar(30)
-  notes         String?      @db.NVarChar(1000)
-  createdAt     DateTime     @default(now())
+  id            String   @id @default(cuid()) @db.NVarChar(30)
+  itemId        String   @db.NVarChar(30)
+  movementType  String   @db.NVarChar(15)
+  quantity      Decimal  @db.Decimal(18, 4)
+  reference     String   @db.NVarChar(30)
+  referenceType String   @db.NVarChar(30)
+  referenceId   String   @db.NVarChar(30)
+  notes         String?  @db.NVarChar(1000)
+  createdAt     DateTime @default(now())
 
   @@index([itemId])
   @@index([referenceId])
@@ -290,28 +252,20 @@ model StockBalance {
 }
 
 // 4. Multi-Tenant Control Plane (Super-Admin)
-enum SubscriptionPlan {
-  MONTHLY
-  ANNUAL
-}
-
-enum SubscriptionStatus {
-  ACTIVE
-  SUSPENDED
-}
-
+// plan: MONTHLY | ANNUAL
+// status: ACTIVE | SUSPENDED
 model Tenant {
-  id           String             @id @default(cuid()) @db.NVarChar(30)
-  companyCode  String             @unique @db.NVarChar(20)
-  companyName  String             @db.NVarChar(255)
-  databaseUrl  String             @db.NVarChar(500)
-  adminUser    String             @db.NVarChar(50)
-  adminPass    String             @db.NVarChar(255)
-  plan         SubscriptionPlan   @default(MONTHLY)
-  status       SubscriptionStatus @default(ACTIVE)
+  id           String   @id @default(cuid()) @db.NVarChar(30)
+  companyCode  String   @unique @db.NVarChar(20)
+  companyName  String   @db.NVarChar(255)
+  databaseUrl  String   @db.NVarChar(500)
+  adminUser    String   @db.NVarChar(50)
+  adminPass    String   @db.NVarChar(255)
+  plan         String   @default("MONTHLY") @db.NVarChar(10)
+  status       String   @default("ACTIVE") @db.NVarChar(10)
   expiresAt    DateTime?
-  createdAt    DateTime           @default(now())
-  updatedAt    DateTime           @updatedAt
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }
 
 // 9. Announcements (Super-Admin -> Tenants)
