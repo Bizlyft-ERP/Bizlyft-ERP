@@ -1,7 +1,26 @@
 import { NextResponse } from 'next/server';
+import { execSync } from 'child_process';
 import { prisma } from '@/lib/prisma';
 import { getSession, hashPassword } from '@/lib/auth';
 import { logActivity } from '@/lib/activity-log';
+
+function provisionDatabase(companyCode: string, databaseUrl: string) {
+  const dbName = `Bizlyft-${companyCode}`;
+  const instance = process.env.SQL_SERVER_INSTANCE || 'SQLEXPRESS';
+  const serverArg = `.\\${instance}`;
+
+  // Create the database via sqlcmd
+  execSync(
+    `sqlcmd -S ${serverArg} -E -Q "IF DB_ID('${dbName}') IS NULL CREATE DATABASE [${dbName}]"`,
+    { timeout: 30000 }
+  );
+
+  // Push the Prisma schema to the new database
+  execSync(
+    `npx prisma db push --skip-generate --accept-data-loss`,
+    { timeout: 60000, env: { ...process.env, DATABASE_URL: databaseUrl }, cwd: process.cwd() }
+  );
+}
 
 async function requireSuperAdmin() {
   const session = await getSession();
@@ -84,6 +103,19 @@ export async function POST(request: Request) {
         createdAt: true,
       },
     });
+
+    // Create the SQL Server database and push the schema
+    try {
+      provisionDatabase(companyCode, databaseUrl);
+    } catch (provisionError) {
+      // Roll back the tenant row if provisioning fails
+      await prisma.tenant.delete({ where: { id: tenant.id } });
+      console.error('Database provisioning failed:', provisionError);
+      return NextResponse.json(
+        { error: 'Failed to provision database. Tenant rolled back.' },
+        { status: 500 }
+      );
+    }
 
     logActivity({ tenantId: tenant.id, companyCode, username: adminUser, action: 'CREATE_TENANT', resource: 'Tenant', resourceId: tenant.id, details: { companyName, plan } });
     return NextResponse.json(tenant, { status: 201 });
