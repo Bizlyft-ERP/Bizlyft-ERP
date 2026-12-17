@@ -57,6 +57,16 @@ async function verifyToken(token: string | undefined) {
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // Root → redirect unauthenticated users to /welcome
+  if (pathname === '/') {
+    const token = request.cookies.get(SESSION_COOKIE)?.value;
+    const session = await verifyToken(token);
+    if (!session) {
+      return NextResponse.redirect(new URL('/welcome', request.url));
+    }
+    return NextResponse.next();
+  }
+
   const isProtected = SUPER_ADMIN_PATHS.some((p) => pathname.startsWith(p));
   if (!isProtected) return NextResponse.next();
 
@@ -75,6 +85,7 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
+    '/',
     '/super-admin/dashboard/:path*',
     '/super-admin/activity/:path*',
     '/super-admin/announcements/:path*',

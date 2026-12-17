@@ -1,88 +1,189 @@
 'use client';
 
-import Link from 'next/link';
-import { Building2, ShieldCheck, Wrench, ArrowRight, BarChart3, Package, FileText, Users } from 'lucide-react';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import {
+  Wrench,
+  Eye,
+  EyeOff,
+  FileText,
+  Package,
+  BarChart3,
+  Users,
+  ArrowRight,
+  CheckCircle2,
+} from 'lucide-react';
 
-export default function SplashPage() {
+export default function WelcomePage() {
+  const router = useRouter();
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [userId, setUserId] = useState('');
+  const [password, setPassword] = useState('');
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setError(data.error || 'Invalid credentials'); return; }
+
+      if (data.role === 'SUPER_ADMIN') {
+        router.push('/super-admin');
+      } else {
+        router.push('/');
+      }
+      router.refresh();
+    } catch {
+      setError('Something went wrong. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex flex-col">
-      {/* Hero Section */}
-      <div className="flex-1 flex flex-col items-center justify-center px-4 pb-8">
-        {/* Logo & Branding */}
-        <div className="text-center space-y-4 mb-12">
-          <div className="w-20 h-20 rounded-3xl bg-[#1E3A5F] text-white flex items-center justify-center mx-auto shadow-lg">
-            <Wrench className="w-10 h-10" />
-          </div>
-          <div>
-            <h1 className="text-4xl font-bold tracking-tight text-[#1E3A5F]">Bizlyft</h1>
-            <p className="text-lg text-[#1E3A5F]/60 mt-1">Business Management Business Management</p>
+    <div className="min-h-screen bg-[#FBFBFD] flex flex-col">
+      <div className="flex-1 flex flex-col lg:flex-row">
+        {/* Left: Hero */}
+        <div className="flex-1 flex flex-col justify-center px-6 sm:px-12 lg:px-20 py-12 lg:py-0">
+          <div className="max-w-xl">
+            <div className="flex items-center gap-3 mb-8">
+              <div className="w-12 h-12 rounded-2xl bg-[#1E3A5F] text-white flex items-center justify-center shadow-lg">
+                <Wrench className="w-6 h-6" />
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold tracking-tight text-[#1E3A5F]">Bizlyft</h1>
+                <p className="text-xs text-[#1E3A5F]/50 font-medium">Business Management</p>
+              </div>
+            </div>
+
+            <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-[#1E3A5F] leading-[1.1]">
+              Run your hardware
+              <br />
+              business <span className="text-[#007AFF]">smarter</span>
+            </h2>
+            <p className="mt-4 text-lg text-[#475569] leading-relaxed max-w-md">
+              GST-ready invoicing, inventory tracking, and financial reports — built for hardware and tools equipment businesses.
+            </p>
+
+            <div className="flex flex-wrap gap-3 mt-8">
+              {[
+                { icon: FileText, label: 'GST Invoicing' },
+                { icon: Package, label: 'Inventory' },
+                { icon: BarChart3, label: 'GSTR Reports' },
+                { icon: Users, label: 'Multi-Tenant' },
+              ].map((f) => (
+                <span
+                  key={f.label}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#1E3A5F]/[0.04] text-[#1E3A5F]/70 text-sm font-medium"
+                >
+                  <f.icon className="w-4 h-4" />
+                  {f.label}
+                </span>
+              ))}
+            </div>
+
+            <div className="mt-10 flex flex-col gap-2.5">
+              {[
+                'B2B & B2C billing with auto GST calculation',
+                'Real-time stock tracking across warehouses',
+                'GSTR-1, GSTR-3B, HSN summary — export ready',
+              ].map((t) => (
+                <div key={t} className="flex items-start gap-2.5 text-sm text-[#475569]">
+                  <CheckCircle2 className="w-4 h-4 text-[#059669] shrink-0 mt-0.5" />
+                  {t}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 
-        {/* Feature Pills */}
-        <div className="flex flex-wrap justify-center gap-3 mb-12 max-w-lg">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1E3A5F]/5 text-[#1E3A5F]/70 text-xs font-medium">
-            <FileText className="w-3.5 h-3.5" /> GST Invoicing
-          </span>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1E3A5F]/5 text-[#1E3A5F]/70 text-xs font-medium">
-            <Package className="w-3.5 h-3.5" /> Inventory
-          </span>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1E3A5F]/5 text-[#1E3A5F]/70 text-xs font-medium">
-            <BarChart3 className="w-3.5 h-3.5" /> GSTR Reports
-          </span>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1E3A5F]/5 text-[#1E3A5F]/70 text-xs font-medium">
-            <Users className="w-3.5 h-3.5" /> Multi-Tenant
-          </span>
-        </div>
+        {/* Right: Login */}
+        <div className="flex items-center justify-center px-6 sm:px-12 lg:px-20 py-12 lg:py-0 lg:w-[480px] xl:w-[520px]">
+          <div className="w-full max-w-sm">
+            <div className="rounded-2xl border border-[#E2E8F0] bg-white/80 backdrop-blur-xl shadow-xl shadow-[#1E3A5F]/[0.04] p-8">
+              <h3 className="text-lg font-semibold text-[#1E3A5F] mb-1">Welcome back</h3>
+              <p className="text-sm text-[#64748B] mb-6">Sign in to continue</p>
 
-        {/* Two Login Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-2xl">
-          {/* Customer Login Card */}
-          <Link
-            href="/login"
-            className="group relative flex flex-col items-center gap-4 p-8 rounded-2xl border border-[#E2E8F0] bg-white shadow-sm hover:shadow-lg hover:border-[#2563EB]/30 transition-all duration-200"
-          >
-            <div className="w-14 h-14 rounded-2xl bg-[#2563EB]/10 text-[#2563EB] flex items-center justify-center group-hover:bg-[#2563EB] group-hover:text-white transition-colors duration-200">
-              <Building2 className="w-7 h-7" />
-            </div>
-            <div className="text-center">
-              <h2 className="text-lg font-semibold text-[#1E3A5F]">Customer Login</h2>
-              <p className="text-sm text-muted-foreground mt-1">
-                Sign in to your company account to manage billing, inventory & reports
-              </p>
-            </div>
-            <span className="inline-flex items-center gap-1 text-sm font-medium text-[#2563EB] group-hover:gap-2 transition-all duration-200">
-              Sign In <ArrowRight className="w-4 h-4" />
-            </span>
-          </Link>
+              {error && (
+                <div className="mb-4 px-4 py-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-sm text-[#DC2626] text-center">
+                  {error}
+                </div>
+              )}
 
-          {/* Super Admin Card */}
-          <Link
-            href="/super-admin/login"
-            className="group relative flex flex-col items-center gap-4 p-8 rounded-2xl border border-[#E2E8F0] bg-white shadow-sm hover:shadow-lg hover:border-[#1E3A5F]/30 transition-all duration-200"
-          >
-            <div className="w-14 h-14 rounded-2xl bg-[#1E3A5F]/10 text-[#1E3A5F] flex items-center justify-center group-hover:bg-[#1E3A5F] group-hover:text-white transition-colors duration-200">
-              <ShieldCheck className="w-7 h-7" />
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-medium text-[#475569] mb-1.5">User ID</label>
+                  <input
+                    type="text"
+                    value={userId}
+                    onChange={(e) => setUserId(e.target.value)}
+                    placeholder="rahul@APEX"
+                    required
+                    autoComplete="username"
+                    className="w-full h-11 px-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-sm placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/30 focus:border-[#007AFF] transition-all"
+                  />
+                  <p className="text-[11px] text-[#94A3B8] mt-1.5">username@CompanyCode</p>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-[#475569] mb-1.5">Password</label>
+                  <div className="relative">
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Enter your password"
+                      required
+                      autoComplete="current-password"
+                      className="w-full h-11 px-4 pr-11 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-sm placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/30 focus:border-[#007AFF] transition-all"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#475569] transition-colors cursor-pointer"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full h-11 rounded-xl bg-[#1E3A5F] hover:bg-[#162D4A] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors duration-200 disabled:opacity-60 cursor-pointer"
+                >
+                  {loading ? (
+                    <span className="flex items-center gap-2">
+                      <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                      </svg>
+                      Signing in…
+                    </span>
+                  ) : (
+                    <>
+                      Sign In <ArrowRight className="w-4 h-4" />
+                    </>
+                  )}
+                </button>
+              </form>
             </div>
-            <div className="text-center">
-              <h2 className="text-lg font-semibold text-[#1E3A5F]">Super Admin</h2>
-              <p className="text-sm text-muted-foreground mt-1">
-                Provision customer databases, manage subscriptions & system settings
-              </p>
-            </div>
-            <span className="inline-flex items-center gap-1 text-sm font-medium text-[#1E3A5F] group-hover:gap-2 transition-all duration-200">
-              Admin Access <ArrowRight className="w-4 h-4" />
-            </span>
-          </Link>
+
+            <p className="text-center text-xs text-[#94A3B8] mt-6">
+              Bizlyft · GST-ready · B2B & B2C · Lifting Your Business
+            </p>
+          </div>
         </div>
       </div>
-
-      {/* Footer */}
-      <footer className="py-6 text-center border-t border-[#E2E8F0]">
-        <p className="text-xs text-muted-foreground">
-          Bizlyft · GST-ready · B2B & B2C · Lifting Your Business
-        </p>
-      </footer>
     </div>
   );
 }
