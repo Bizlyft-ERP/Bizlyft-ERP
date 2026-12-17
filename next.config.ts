@@ -5,12 +5,14 @@ const API_SERVER = process.env.API_SERVER_URL || "http://localhost:3000";
 const nextConfig: NextConfig = {
   async rewrites() {
     if (!process.env.API_SERVER_URL) return [];
-    return [
-      {
-        source: "/api/:path*",
-        destination: `${API_SERVER}/api/:path*`,
-      },
-    ];
+    return {
+      beforeFiles: [
+        {
+          source: "/api/:path*",
+          destination: `${API_SERVER}/api/:path*`,
+        },
+      ],
+    };
   },
   turbopack: {
     rules: {
