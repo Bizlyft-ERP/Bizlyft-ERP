@@ -133,20 +133,64 @@
 8. Add Next.js proxy route `/api/reports/print` to call the .NET service
 9. Install Node.js + PM2, deploy Next.js app
 10. Configure IIS reverse proxy for both Next.js and .NET services
-11. Buy `.in` domain, point DNS to static IP via Cloudflare
-12. Enable Cloudflare SSL (Full Strict) + caching rules
+11. Set up DuckDNS domain (see below) or buy `.in` domain
+12. Configure SSL via Cloudflare or win-acme (Let's Encrypt)
 
-### Free Domain Options (if ₹300/year is too much)
+### DuckDNS Setup (Recommended Free Domain)
+
+**Why DuckDNS**: Free forever, no credit card, no confirmation emails, reliable, works with static IP.
+
+**Setup steps:**
+1. Go to `duckdns.org` → Sign in with GitHub/Google
+2. Create a subdomain: `bizlyft` → you get `bizlyft.duckdns.org`
+3. Enter your server's static IP and click **Update**
+4. Done — `bizlyft.duckdns.org` now points to your server
+
+**Add SSL with Cloudflare (free):**
+1. Create a free Cloudflare account at `cloudflare.com`
+2. Add `duckdns.org` is not possible (you don't own it) — instead use **Cloudflare Tunnel**:
+   - Install `cloudflared` on your server: `winget install cloudflare.cloudflared`
+   - Run `cloudflared tunnel login`
+   - Run `cloudflared tunnel create bizlyft`
+   - Configure tunnel to route `bizlyft.duckdns.org` → `localhost:80` (IIS)
+   - This gives you free SSL automatically
+
+**OR add SSL with win-acme (simpler):**
+1. Download `win-acme` from `github.com/win-acme/win-acme`
+2. Run `wacs.exe` → select your IIS site → it auto-generates Let's Encrypt certificates
+3. Auto-renews every 60 days
+
+### DuckDNS vs Vercel (Split Architecture)
+
+| | **DuckDNS (All on server)** | **Vercel + Server** |
+|-|----------------------------|---------------------|
+| **URL** | `bizlyft.duckdns.org` | `bizlyft-erp.vercel.app` |
+| **Professional look** | Decent | Better |
+| **Setup time** | 30 min | 2-3 hours |
+| **DB latency** | ~1ms (local) | ~50-200ms (remote) |
+| **Report printing** | Fast (local .NET) | Slower (Vercel → server → back) |
+| **Server goes down** | Everything down | Everything down (DB is there) |
+| **Internet drops** | Everything down | Everything down |
+| **Auto-deploy on push** | No (manual) | Yes |
+| **Global CDN** | No | Yes (static assets) |
+| **Code changes** | Zero | Prisma remote URL, expose port 1433, CORS |
+| **Security** | Server behind Cloudflare | SQL Server exposed to internet |
+| **Maintenance** | One machine | Two environments |
+| **Cost** | ₹0 | ₹0 |
+
+**Verdict**: DuckDNS wins for simplicity and performance. Vercel adds complexity and latency with no real gain when the server is the single point of failure either way. When ready to look professional, buy `bizlyft.in` (~₹300/year) — works with either setup.
+
+### Other Free Domain Options
 | Service | URL Format | Notes |
 |---------|-----------|-------|
-| **DuckDNS** | `yourapp.duckdns.org` | Free, reliable, auto-updates IP |
-| **No-IP** | `yourapp.ddns.net` | Free, must confirm every 30 days |
-| **Afraid.org (FreeDNS)** | Subdomains on many domains | Community-run, large selection |
-| **Cloudflare Tunnel** | `yourapp.trycloudflare.com` | Free, secure tunnel, no port forwarding needed |
+| **sslip.io** | `bizlyft.YOUR_IP.sslip.io` | Instant, no signup — IP is in the URL |
+| **nip.io** | `bizlyft.YOUR_IP.nip.io` | Same concept, no signup |
+| **No-IP** | `bizlyft.ddns.net` | Free, must confirm every 30 days |
+| **FreeDNS** | `bizlyft.mooo.com` | Community-run, large domain selection |
 
-**Cloudflare Pages** (`yourapp.pages.dev`) is free hosting + free subdomain, but it's serverless-only — it cannot run your Next.js API routes with SQL Server connections or the .NET Crystal Reports service. Use Cloudflare as the **proxy layer** (DNS + SSL + CDN + Tunnel) in front of your own server, not as the host.
+**Cloudflare Pages** (`yourapp.pages.dev`) is free hosting + free subdomain, but serverless-only — cannot run SQL Server or .NET. Use Cloudflare as the **proxy layer** (DNS + SSL + CDN) in front of your server, not as the host.
 
-**Recommendation**: Spend ₹300/year on a `.in` domain. Free subdomains look unprofessional for a business ERP product.
+**Coolify** gives a free `*.sslip.io` domain but only for Docker containers managed by Coolify — not usable as a standalone domain for IIS.
 
 ### Limitations
 - **SQL Server Express caps**: 10GB per database, 1GB RAM, 4 cores — fine for SMB, not for 100+ tenants
@@ -180,3 +224,6 @@ When the app outgrows free tiers:
 | 2026-12-11 | Turso over Neon for database | Turso is SQLite-compatible (closer to current stack); Neon is PostgreSQL (larger migration) |
 | 2026-12-11 | Self-hosted option viable | Own server with static IP eliminates hosting cost; SQL Server Express + Crystal Reports runtime are both free; domain ~₹300/year |
 | 2026-12-11 | Crystal Reports viable for self-hosted | Free runtime via Visual Studio; free designer bundled with VS; no SAP license needed for embedding in .NET apps |
+| 2026-12-17 | DuckDNS over Vercel split for self-hosted | All-on-server is simpler, faster (local DB), more secure (no exposed SQL port); Vercel split adds latency and complexity for no gain when server is single point of failure |
+| 2026-12-17 | Ruled out Coolify domain for IIS | Coolify domains only work for Docker containers inside Coolify, not as standalone DNS for IIS |
+| 2026-12-17 | Ruled out Netlify/Render for SQL Server + Crystal Reports | Serverless-only platforms cannot run .NET or SQL Server; can only host frontend |
