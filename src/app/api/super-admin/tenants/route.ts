@@ -1,6 +1,4 @@
 import { NextResponse } from 'next/server';
-import fs from 'fs';
-import path from 'path';
 import { prisma } from '@/lib/prisma';
 import { getSession, hashPassword } from '@/lib/auth';
 import { logActivity } from '@/lib/activity-log';
@@ -53,18 +51,11 @@ export async function POST(request: Request) {
       );
     }
 
-    const tenantsDir = path.join(process.cwd(), 'prisma', 'tenants');
-    fs.mkdirSync(tenantsDir, { recursive: true });
+    const server = process.env.SQL_SERVER_HOST || 'localhost';
+    const port = process.env.SQL_SERVER_PORT || '1433';
+    const password = process.env.SQL_PASSWORD || '';
+    const databaseUrl = `sqlserver://${server}:${port};database=Bizlyft_${companyCode};user=sa;password=${password};encrypt=false;trustServerCertificate=true`;
 
-    const dbFileName = `tenant_${companyCode}.db`;
-    const dbFilePath = path.join(tenantsDir, dbFileName);
-    const templatePath = path.join(process.cwd(), 'prisma', 'dev.db');
-
-    if (fs.existsSync(templatePath) && !fs.existsSync(dbFilePath)) {
-      fs.copyFileSync(templatePath, dbFilePath);
-    }
-
-    const databaseUrl = `file:./tenants/${dbFileName}`;
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + (plan === 'ANNUAL' ? 365 : 30));
 

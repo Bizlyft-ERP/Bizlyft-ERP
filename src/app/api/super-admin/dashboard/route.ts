@@ -1,6 +1,4 @@
 import { NextResponse } from 'next/server';
-import fs from 'fs';
-import path from 'path';
 import { prisma } from '@/lib/prisma';
 import { getSession } from '@/lib/auth';
 import { getPrismaForDatabase } from '@/lib/tenant-prisma';
@@ -35,7 +33,6 @@ export async function GET() {
       let invoiceCount = 0;
       let itemCount = 0;
       let ledgerCount = 0;
-      let dbSizeKb = 0;
 
       try {
         const tenantDb = getPrismaForDatabase(t.databaseUrl);
@@ -50,14 +47,6 @@ export async function GET() {
         ledgerCount = ledgers;
       } catch {
         // tenant DB may not be accessible
-      }
-
-      try {
-        const dbPath = t.databaseUrl.replace('file:./', path.join(process.cwd(), 'prisma') + '/');
-        const stat = fs.statSync(dbPath);
-        dbSizeKb = Math.round(stat.size / 1024);
-      } catch {
-        // file may not exist
       }
 
       const daysLeft = t.expiresAt
@@ -77,7 +66,6 @@ export async function GET() {
         invoiceCount,
         itemCount,
         ledgerCount,
-        dbSizeKb,
       };
     }),
   );
@@ -86,7 +74,6 @@ export async function GET() {
   const activeTenants = tenants.filter((t) => t.status === 'ACTIVE').length;
   const suspendedTenants = totalTenants - activeTenants;
   const totalInvoices = stats.reduce((s, t) => s + t.invoiceCount, 0);
-  const totalStorageKb = stats.reduce((s, t) => s + t.dbSizeKb, 0);
 
   return NextResponse.json({
     summary: {
@@ -94,7 +81,6 @@ export async function GET() {
       activeTenants,
       suspendedTenants,
       totalInvoices,
-      totalStorageMb: Number((totalStorageKb / 1024).toFixed(1)),
     },
     tenants: stats,
   });

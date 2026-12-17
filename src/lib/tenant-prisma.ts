@@ -15,6 +15,13 @@ export function getPrismaForDatabase(databaseUrl: string): PrismaClient {
   return client;
 }
 
+function buildTenantConnectionString(companyCode: string): string {
+  const server = process.env.SQL_SERVER_HOST || 'localhost';
+  const port = process.env.SQL_SERVER_PORT || '1433';
+  const password = process.env.SQL_PASSWORD || '';
+  return `sqlserver://${server}:${port};database=Bizlyft_${companyCode};user=sa;password=${password};encrypt=false;trustServerCertificate=true`;
+}
+
 /**
  * Resolves the active PrismaClient for the current request.
  * - If a tenant user is logged in, verifies their subscription is ACTIVE and returns their isolated DB client.
@@ -46,5 +53,6 @@ export async function getActiveDb(): Promise<{
     };
   }
 
-  return { db: getPrismaForDatabase(tenant.databaseUrl) };
+  const connectionString = buildTenantConnectionString(session.companyCode);
+  return { db: getPrismaForDatabase(connectionString) };
 }

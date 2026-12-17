@@ -3,30 +3,30 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "sqlserver"
   url      = env("DATABASE_URL")
 }
 
 // 1. Company Master
 model Company {
-  id                 String   @id @default(cuid())
-  name               String
-  legalName          String?
-  gstin              String   @unique
-  pan                String?
-  stateCode          String
-  stateName          String
-  address            String
-  city               String
-  pincode            String
-  phone              String?
-  email              String?
-  website            String?
-  bankName           String?
-  bankAccountNo      String?
-  bankIfsc           String?
-  invoicePrefix      String   @default("INV-")
-  financialYearStart Int      @default(4) // April
+  id                 String   @id @default(cuid()) @db.NVarChar(30)
+  name               String   @db.NVarChar(255)
+  legalName          String?  @db.NVarChar(255)
+  gstin              String   @unique @db.NVarChar(15)
+  pan                String?  @db.NVarChar(10)
+  stateCode          String   @db.NVarChar(2)
+  stateName          String   @db.NVarChar(50)
+  address            String   @db.NVarChar(500)
+  city               String   @db.NVarChar(100)
+  pincode            String   @db.NVarChar(6)
+  phone              String?  @db.NVarChar(15)
+  email              String?  @db.NVarChar(255)
+  website            String?  @db.NVarChar(255)
+  bankName           String?  @db.NVarChar(255)
+  bankAccountNo      String?  @db.NVarChar(30)
+  bankIfsc           String?  @db.NVarChar(11)
+  invoicePrefix      String   @default("INV-") @db.NVarChar(10)
+  financialYearStart Int      @default(4)
   isDefault          Boolean  @default(false)
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
@@ -34,12 +34,12 @@ model Company {
 
 // 2. Item Master & GST Tax Slabs
 model GstTaxSlab {
-  id        String   @id @default(cuid())
-  name      String   @unique // e.g., "GST 18%"
-  rate      Decimal // 0, 5, 12, 18, 28
-  cgstRate  Decimal
-  sgstRate  Decimal
-  igstRate  Decimal
+  id        String   @id @default(cuid()) @db.NVarChar(30)
+  name      String   @unique @db.NVarChar(50)
+  rate      Decimal  @db.Decimal(5, 2)
+  cgstRate  Decimal  @db.Decimal(5, 2)
+  sgstRate  Decimal  @db.Decimal(5, 2)
+  igstRate  Decimal  @db.Decimal(5, 2)
   isActive  Boolean  @default(true)
   items     Item[]
   createdAt DateTime @default(now())
@@ -47,22 +47,22 @@ model GstTaxSlab {
 }
 
 model Item {
-  id               String     @id @default(cuid())
-  sku              String     @unique
-  barcode          String?
-  name             String
-  description      String?
-  category         String
-  brand            String?
-  hsnCode          String
-  gstSlabId        String
+  id               String     @id @default(cuid()) @db.NVarChar(30)
+  sku              String     @unique @db.NVarChar(50)
+  barcode          String?    @db.NVarChar(50)
+  name             String     @db.NVarChar(255)
+  description      String?    @db.NVarChar(1000)
+  category         String     @db.NVarChar(100)
+  brand            String?    @db.NVarChar(100)
+  hsnCode          String     @db.NVarChar(8)
+  gstSlabId        String     @db.NVarChar(30)
   gstSlab          GstTaxSlab @relation(fields: [gstSlabId], references: [id])
-  baseUnit         String     @default("PCS") // PCS, BOX, KG, MTR, SET
-  purchaseUnit     String?
-  conversionFactor Decimal    @default(1)
-  purchasePrice    Decimal
-  sellingPrice     Decimal
-  mrp              Decimal?
+  baseUnit         String     @default("PCS") @db.NVarChar(10)
+  purchaseUnit     String?    @db.NVarChar(10)
+  conversionFactor Decimal    @default(1) @db.Decimal(10, 4)
+  purchasePrice    Decimal    @db.Decimal(18, 2)
+  sellingPrice     Decimal    @db.Decimal(18, 2)
+  mrp              Decimal?   @db.Decimal(18, 2)
   minStockLevel    Int        @default(0)
   maxStockLevel    Int        @default(0)
   isActive         Boolean    @default(true)
@@ -73,7 +73,7 @@ model Item {
   @@index([hsnCode])
 }
 
-// 3. Ledger Master (Customers, Suppliers, General Ledger Accounts)
+// 3. Ledger Master
 enum LedgerType {
   CUSTOMER
   SUPPLIER
@@ -86,23 +86,23 @@ enum BalanceType {
 }
 
 model Ledger {
-  id                 String      @id @default(cuid())
-  code               String      @unique
-  name               String
+  id                 String      @id @default(cuid()) @db.NVarChar(30)
+  code               String      @unique @db.NVarChar(30)
+  name               String      @db.NVarChar(255)
   type               LedgerType
-  groupName          String      // e.g., Sundry Debtors, Sundry Creditors, Sales, Purchases, Bank & Cash
-  gstin              String?
-  pan                String?
-  stateCode          String?
-  stateName          String?
-  address            String?
-  city               String?
-  pincode            String?
-  phone              String?
-  email              String?
-  creditLimit        Decimal     @default(0)
+  groupName          String      @db.NVarChar(100)
+  gstin              String?     @db.NVarChar(15)
+  pan                String?     @db.NVarChar(10)
+  stateCode          String?     @db.NVarChar(2)
+  stateName          String?     @db.NVarChar(50)
+  address            String?     @db.NVarChar(500)
+  city               String?     @db.NVarChar(100)
+  pincode            String?     @db.NVarChar(6)
+  phone              String?     @db.NVarChar(15)
+  email              String?     @db.NVarChar(255)
+  creditLimit        Decimal     @default(0) @db.Decimal(18, 2)
   creditDays         Int         @default(0)
-  openingBalance     Decimal     @default(0)
+  openingBalance     Decimal     @default(0) @db.Decimal(18, 2)
   openingBalanceType BalanceType @default(DR)
   isInterState       Boolean     @default(false)
   isActive           Boolean     @default(true)
@@ -113,7 +113,7 @@ model Ledger {
   @@index([groupName])
 }
 
-// 5. Sales & GST Billing (B2B & B2C)
+// 5. Sales & GST Billing
 enum SalesDocumentType {
   SALES_ENQUIRY
   SALES_QUOTATION
@@ -136,26 +136,26 @@ enum SalesStatus {
 }
 
 model SalesDocument {
-  id                     String              @id @default(cuid())
-  docNumber              String              @unique
+  id                     String              @id @default(cuid()) @db.NVarChar(30)
+  docNumber              String              @unique @db.NVarChar(30)
   docType                SalesDocumentType
   billingChannel         BillingChannel      @default(B2B)
   docDate                DateTime            @default(now())
   dueDate                DateTime?
-  customerId             String?
-  customerName           String
-  customerPhone          String?
-  customerGstin          String?
-  placeOfSupplyStateCode String?
-  placeOfSupplyStateName String?
+  customerId             String?             @db.NVarChar(30)
+  customerName           String              @db.NVarChar(255)
+  customerPhone          String?             @db.NVarChar(15)
+  customerGstin          String?             @db.NVarChar(15)
+  placeOfSupplyStateCode String?             @db.NVarChar(2)
+  placeOfSupplyStateName String?             @db.NVarChar(50)
   isInterState           Boolean             @default(false)
-  subtotal               Decimal             @default(0)
-  cgstTotal              Decimal             @default(0)
-  sgstTotal              Decimal             @default(0)
-  igstTotal              Decimal             @default(0)
-  grandTotal             Decimal             @default(0)
-  notes                  String?
-  sourceDocId            String?
+  subtotal               Decimal             @default(0) @db.Decimal(18, 2)
+  cgstTotal              Decimal             @default(0) @db.Decimal(18, 2)
+  sgstTotal              Decimal             @default(0) @db.Decimal(18, 2)
+  igstTotal              Decimal             @default(0) @db.Decimal(18, 2)
+  grandTotal             Decimal             @default(0) @db.Decimal(18, 2)
+  notes                  String?             @db.NVarChar(2000)
+  sourceDocId            String?             @db.NVarChar(30)
   status                 SalesStatus         @default(ISSUED)
   items                  SalesDocumentItem[]
   createdAt              DateTime            @default(now())
@@ -166,35 +166,35 @@ model SalesDocument {
 }
 
 model SalesDocumentItem {
-  id              String        @id @default(cuid())
-  salesDocumentId String
+  id              String        @id @default(cuid()) @db.NVarChar(30)
+  salesDocumentId String        @db.NVarChar(30)
   salesDocument   SalesDocument @relation(fields: [salesDocumentId], references: [id], onDelete: Cascade)
-  itemId          String?
-  sourceItemId    String?
-  itemName        String
-  hsnCode         String
-  quantity        Decimal
-  convertedQty    Decimal       @default(0)
-  unit            String        @default("PCS")
-  rate            Decimal
-  discountPercent Decimal       @default(0)
-  taxableAmount   Decimal
-  gstRate         Decimal
-  cgstAmount      Decimal       @default(0)
-  sgstAmount      Decimal       @default(0)
-  igstAmount      Decimal       @default(0)
-  lineTotal       Decimal
+  itemId          String?       @db.NVarChar(30)
+  sourceItemId    String?       @db.NVarChar(30)
+  itemName        String        @db.NVarChar(255)
+  hsnCode         String        @db.NVarChar(8)
+  quantity        Decimal       @db.Decimal(18, 4)
+  convertedQty    Decimal       @default(0) @db.Decimal(18, 4)
+  unit            String        @default("PCS") @db.NVarChar(10)
+  rate            Decimal       @db.Decimal(18, 2)
+  discountPercent Decimal       @default(0) @db.Decimal(5, 2)
+  taxableAmount   Decimal       @db.Decimal(18, 2)
+  gstRate         Decimal       @db.Decimal(5, 2)
+  cgstAmount      Decimal       @default(0) @db.Decimal(18, 2)
+  sgstAmount      Decimal       @default(0) @db.Decimal(18, 2)
+  igstAmount      Decimal       @default(0) @db.Decimal(18, 2)
+  lineTotal       Decimal       @db.Decimal(18, 2)
 }
 
-// 6. Ledger-wise Item Rate History (last rate pickup)
+// 6. Ledger-wise Item Rate History
 model LedgerItemRate {
-  id              String   @id @default(cuid())
-  ledgerId        String
-  itemId          String
-  rate            Decimal
-  discountPercent Decimal  @default(0)
-  voucherType     String   // e.g. SALES_INVOICE, SALES_QUOTATION
-  voucherId       String
+  id              String   @id @default(cuid()) @db.NVarChar(30)
+  ledgerId        String   @db.NVarChar(30)
+  itemId          String   @db.NVarChar(30)
+  rate            Decimal  @db.Decimal(18, 2)
+  discountPercent Decimal  @default(0) @db.Decimal(5, 2)
+  voucherType     String   @db.NVarChar(30)
+  voucherId       String   @db.NVarChar(30)
   updatedAt       DateTime @updatedAt
 
   @@unique([ledgerId, itemId])
@@ -210,26 +210,26 @@ enum PurchaseDocumentType {
 }
 
 model PurchaseDocument {
-  id                     String               @id @default(cuid())
-  docNumber              String               @unique
+  id                     String               @id @default(cuid()) @db.NVarChar(30)
+  docNumber              String               @unique @db.NVarChar(30)
   docType                PurchaseDocumentType
   docDate                DateTime             @default(now())
   dueDate                DateTime?
-  supplierId             String?
-  supplierName           String
-  supplierPhone          String?
-  supplierGstin          String?
-  placeOfSupplyStateCode String?
-  placeOfSupplyStateName String?
+  supplierId             String?              @db.NVarChar(30)
+  supplierName           String               @db.NVarChar(255)
+  supplierPhone          String?              @db.NVarChar(15)
+  supplierGstin          String?              @db.NVarChar(15)
+  placeOfSupplyStateCode String?              @db.NVarChar(2)
+  placeOfSupplyStateName String?              @db.NVarChar(50)
   isInterState           Boolean              @default(false)
-  subtotal               Decimal              @default(0)
-  cgstTotal              Decimal              @default(0)
-  sgstTotal              Decimal              @default(0)
-  igstTotal              Decimal              @default(0)
-  grandTotal             Decimal              @default(0)
-  notes                  String?
-  sourceDocId            String?
-  status                 String               @default("ISSUED")
+  subtotal               Decimal              @default(0) @db.Decimal(18, 2)
+  cgstTotal              Decimal              @default(0) @db.Decimal(18, 2)
+  sgstTotal              Decimal              @default(0) @db.Decimal(18, 2)
+  igstTotal              Decimal              @default(0) @db.Decimal(18, 2)
+  grandTotal             Decimal              @default(0) @db.Decimal(18, 2)
+  notes                  String?              @db.NVarChar(2000)
+  sourceDocId            String?              @db.NVarChar(30)
+  status                 String               @default("ISSUED") @db.NVarChar(20)
   items                  PurchaseDocumentItem[]
   createdAt              DateTime             @default(now())
   updatedAt              DateTime             @updatedAt
@@ -238,24 +238,24 @@ model PurchaseDocument {
 }
 
 model PurchaseDocumentItem {
-  id                 String           @id @default(cuid())
-  purchaseDocumentId String
+  id                 String           @id @default(cuid()) @db.NVarChar(30)
+  purchaseDocumentId String           @db.NVarChar(30)
   purchaseDocument   PurchaseDocument @relation(fields: [purchaseDocumentId], references: [id], onDelete: Cascade)
-  itemId             String?
-  sourceItemId       String?
-  itemName           String
-  hsnCode            String
-  quantity           Decimal
-  convertedQty       Decimal          @default(0)
-  unit               String           @default("PCS")
-  rate               Decimal
-  discountPercent    Decimal          @default(0)
-  taxableAmount      Decimal
-  gstRate            Decimal
-  cgstAmount         Decimal          @default(0)
-  sgstAmount         Decimal          @default(0)
-  igstAmount         Decimal          @default(0)
-  lineTotal          Decimal
+  itemId             String?          @db.NVarChar(30)
+  sourceItemId       String?          @db.NVarChar(30)
+  itemName           String           @db.NVarChar(255)
+  hsnCode            String           @db.NVarChar(8)
+  quantity           Decimal          @db.Decimal(18, 4)
+  convertedQty       Decimal          @default(0) @db.Decimal(18, 4)
+  unit               String           @default("PCS") @db.NVarChar(10)
+  rate               Decimal          @db.Decimal(18, 2)
+  discountPercent    Decimal          @default(0) @db.Decimal(5, 2)
+  taxableAmount      Decimal          @db.Decimal(18, 2)
+  gstRate            Decimal          @db.Decimal(5, 2)
+  cgstAmount         Decimal          @default(0) @db.Decimal(18, 2)
+  sgstAmount         Decimal          @default(0) @db.Decimal(18, 2)
+  igstAmount         Decimal          @default(0) @db.Decimal(18, 2)
+  lineTotal          Decimal          @db.Decimal(18, 2)
 }
 
 // 8. Inventory & Stock Management
@@ -266,14 +266,14 @@ enum MovementType {
 }
 
 model StockMovement {
-  id            String       @id @default(cuid())
-  itemId        String
+  id            String       @id @default(cuid()) @db.NVarChar(30)
+  itemId        String       @db.NVarChar(30)
   movementType  MovementType
-  quantity      Decimal
-  reference     String       // e.g. INV-0001, GRN-0001
-  referenceType String       // e.g. SALES_INVOICE, GOODS_RECEIPT_NOTE
-  referenceId   String
-  notes         String?
+  quantity      Decimal      @db.Decimal(18, 4)
+  reference     String       @db.NVarChar(30)
+  referenceType String       @db.NVarChar(30)
+  referenceId   String       @db.NVarChar(30)
+  notes         String?      @db.NVarChar(1000)
   createdAt     DateTime     @default(now())
 
   @@index([itemId])
@@ -281,9 +281,9 @@ model StockMovement {
 }
 
 model StockBalance {
-  id           String   @id @default(cuid())
-  itemId       String   @unique
-  currentStock Decimal  @default(0)
+  id           String   @id @default(cuid()) @db.NVarChar(30)
+  itemId       String   @unique @db.NVarChar(30)
+  currentStock Decimal  @default(0) @db.Decimal(18, 4)
   updatedAt    DateTime @updatedAt
 
   @@index([itemId])
@@ -301,12 +301,12 @@ enum SubscriptionStatus {
 }
 
 model Tenant {
-  id           String             @id @default(cuid())
-  companyCode  String             @unique // Login suffix, e.g. APEX
-  companyName  String
-  databaseUrl  String             // e.g. file:./tenants/tenant_APEX.db
-  adminUser    String             // e.g. rahul
-  adminPass    String             // hashed password
+  id           String             @id @default(cuid()) @db.NVarChar(30)
+  companyCode  String             @unique @db.NVarChar(20)
+  companyName  String             @db.NVarChar(255)
+  databaseUrl  String             @db.NVarChar(500)
+  adminUser    String             @db.NVarChar(50)
+  adminPass    String             @db.NVarChar(255)
   plan         SubscriptionPlan   @default(MONTHLY)
   status       SubscriptionStatus @default(ACTIVE)
   expiresAt    DateTime?
@@ -314,14 +314,14 @@ model Tenant {
   updatedAt    DateTime           @updatedAt
 }
 
-// 9. Announcements (Super-Admin → Tenants)
+// 9. Announcements (Super-Admin -> Tenants)
 model Announcement {
-  id          String   @id @default(cuid())
-  title       String
-  message     String
-  type        String   @default("info")
+  id          String   @id @default(cuid()) @db.NVarChar(30)
+  title       String   @db.NVarChar(255)
+  message     String   @db.NVarChar(2000)
+  type        String   @default("info") @db.NVarChar(20)
   targetAll   Boolean  @default(true)
-  targetCodes String?
+  targetCodes String?  @db.NVarChar(1000)
   active      Boolean  @default(true)
   startsAt    DateTime @default(now())
   expiresAt   DateTime?
@@ -331,15 +331,15 @@ model Announcement {
 
 // 9. Activity Log (Super-Admin)
 model ActivityLog {
-  id          String   @id @default(cuid())
-  tenantId    String?
-  companyCode String?
-  username    String?
-  action      String
-  resource    String?
-  resourceId  String?
-  details     String?
-  ipAddress   String?
+  id          String   @id @default(cuid()) @db.NVarChar(30)
+  tenantId    String?  @db.NVarChar(30)
+  companyCode String?  @db.NVarChar(20)
+  username    String?  @db.NVarChar(50)
+  action      String   @db.NVarChar(50)
+  resource    String?  @db.NVarChar(50)
+  resourceId  String?  @db.NVarChar(30)
+  details     String?  @db.NVarChar(2000)
+  ipAddress   String?  @db.NVarChar(45)
   createdAt   DateTime @default(now())
 
   @@index([tenantId])
