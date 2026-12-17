@@ -66,12 +66,10 @@ export default function WelcomePage() {
             </div>
 
             <h2 className="text-4xl sm:text-5xl font-bold tracking-tight text-[#1E3A5F] leading-[1.1]">
-              Run your hardware
-              <br />
-              business <span className="text-[#007AFF]">smarter</span>
+              Run your business <span className="text-[#007AFF]">smarter</span>
             </h2>
             <p className="mt-4 text-lg text-[#475569] leading-relaxed max-w-md">
-              GST-ready invoicing, inventory tracking, and financial reports — built for hardware and tools equipment businesses.
+              GST-ready invoicing, inventory tracking, and financial reports — built for all types of businesses.
             </p>
 
             <div className="flex flex-wrap gap-3 mt-8">
