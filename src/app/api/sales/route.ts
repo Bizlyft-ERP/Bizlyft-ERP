@@ -70,6 +70,8 @@ export async function POST(request: Request) {
         rate: number;
         discountPercent?: number;
         gstRate: number;
+        costPrice?: number;
+        costingMethod?: string;
       }) => {
         const qty = Number(line.quantity) || 0;
         const rate = Number(line.rate) || 0;
@@ -105,6 +107,9 @@ export async function POST(request: Request) {
           sgstAmount,
           igstAmount,
           lineTotal,
+          costPrice: line.costPrice != null ? Number(Number(line.costPrice).toFixed(2)) : null,
+          costingMethod: line.costingMethod || null,
+          lineProfit: line.costPrice != null ? Number((taxableAmount - Number(line.costPrice) * qty).toFixed(2)) : null,
         };
       }
     );
@@ -129,6 +134,9 @@ export async function POST(request: Request) {
           sgstTotal: Number(sgstTotal.toFixed(2)),
           igstTotal: Number(igstTotal.toFixed(2)),
           grandTotal,
+          totalProfit: computedItems.some((i: { lineProfit: number | null }) => i.lineProfit != null)
+            ? Number(computedItems.reduce((s: number, i: { lineProfit: number | null }) => s + (i.lineProfit || 0), 0).toFixed(2))
+            : null,
           notes: body.notes || null,
           sourceDocId: body.sourceDocId || null,
           items: { create: computedItems },

@@ -27,6 +27,7 @@ model Company {
   bankIfsc           String?  @db.NVarChar(11)
   invoicePrefix      String   @default("INV-") @db.NVarChar(10)
   financialYearStart Int      @default(4)
+  costingMethod      String   @default("LAST_PURCHASE") @db.NVarChar(20)
   isDefault          Boolean  @default(false)
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
@@ -65,6 +66,7 @@ model Item {
   mrp              Decimal?   @db.Decimal(18, 2)
   minStockLevel    Int        @default(0)
   maxStockLevel    Int        @default(0)
+  costingMethod    String?    @db.NVarChar(20)
   isActive         Boolean    @default(true)
   createdAt        DateTime   @default(now())
   updatedAt        DateTime   @updatedAt
@@ -127,6 +129,7 @@ model SalesDocument {
   sgstTotal              Decimal             @default(0) @db.Decimal(18, 2)
   igstTotal              Decimal             @default(0) @db.Decimal(18, 2)
   grandTotal             Decimal             @default(0) @db.Decimal(18, 2)
+  totalProfit            Decimal?            @db.Decimal(18, 2)
   notes                  String?             @db.NVarChar(2000)
   sourceDocId            String?             @db.NVarChar(30)
   status                 String              @default("ISSUED") @db.NVarChar(20)
@@ -157,6 +160,9 @@ model SalesDocumentItem {
   sgstAmount      Decimal       @default(0) @db.Decimal(18, 2)
   igstAmount      Decimal       @default(0) @db.Decimal(18, 2)
   lineTotal       Decimal       @db.Decimal(18, 2)
+  costPrice       Decimal?      @db.Decimal(18, 2)
+  costingMethod   String?       @db.NVarChar(20)
+  lineProfit      Decimal?      @db.Decimal(18, 2)
 }
 
 // 6. Ledger-wise Item Rate History

@@ -90,6 +90,17 @@ export function ItemForm({ slabs, editingId, initialValues, onSaved, onCancel }:
               hint="Alert when stock exceeds this level (0 = no max limit)" step="1" />
             <FormField label="Barcode" value={form.barcode} onChange={(v) => setForm({ ...form, barcode: v })}
               hint="EAN / UPC barcode for scanning" />
+            <div className="space-y-1.5">
+              <Label className="text-xs">Costing Method Override</Label>
+              <select value={(form as Record<string, string>).costingMethod || ''} onChange={(e) => setForm({ ...form, costingMethod: e.target.value } as typeof form)}
+                className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs">
+                <option value="">Use Company Default</option>
+                <option value="LAST_PURCHASE">Last Purchase Price</option>
+                <option value="AVERAGE">Weighted Average</option>
+                <option value="FIFO">FIFO (First In, First Out)</option>
+              </select>
+              <p className="text-[11px] text-muted-foreground leading-tight">Override company-level costing method for this item only</p>
+            </div>
           </div>
           <div className="flex justify-end"><Button type="submit">Save Item</Button></div>
         </form>

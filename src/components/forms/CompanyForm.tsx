@@ -19,7 +19,7 @@ export function CompanyForm({ onSaved, onCancel }: CompanyFormProps) {
   const [form, setForm] = useState({
     name: '', legalName: '', gstin: '', pan: '', stateCode: '', stateName: '',
     address: '', city: '', pincode: '', phone: '', email: '',
-    bankName: '', bankAccountNo: '', bankIfsc: '', invoicePrefix: 'INV-', isDefault: true,
+    bankName: '', bankAccountNo: '', bankIfsc: '', invoicePrefix: 'INV-', costingMethod: 'LAST_PURCHASE', isDefault: true,
   });
 
   async function handleSubmit(e: React.FormEvent) {
@@ -84,6 +84,16 @@ export function CompanyForm({ onSaved, onCancel }: CompanyFormProps) {
               hint="Current account number for receiving payments" />
             <FormField label="Bank IFSC" value={form.bankIfsc} onChange={(v) => setForm({ ...form, bankIfsc: v })}
               hint="11-character IFSC code of your bank branch" />
+            <div className="space-y-1.5">
+              <Label className="text-xs">Costing Method</Label>
+              <select value={form.costingMethod} onChange={(e) => setForm({ ...form, costingMethod: e.target.value })}
+                className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs">
+                <option value="LAST_PURCHASE">Last Purchase Price</option>
+                <option value="AVERAGE">Weighted Average</option>
+                <option value="FIFO">FIFO (First In, First Out)</option>
+              </select>
+              <p className="text-[11px] text-muted-foreground leading-tight">Default method for calculating item cost price on sales forms. Can be overridden per item.</p>
+            </div>
           </div>
           <div className="flex items-center gap-2">
             <Checkbox

@@ -38,6 +38,7 @@ export async function POST(request: Request) {
       bankIfsc,
       invoicePrefix,
       financialYearStart,
+      costingMethod,
       isDefault,
     } = body;
 
@@ -71,6 +72,7 @@ export async function POST(request: Request) {
         bankIfsc: bankIfsc ? bankIfsc.toUpperCase() : null,
         invoicePrefix: invoicePrefix || 'INV-',
         financialYearStart: Number(financialYearStart) || 4,
+        costingMethod: costingMethod || 'LAST_PURCHASE',
         isDefault: Boolean(isDefault),
       },
     });

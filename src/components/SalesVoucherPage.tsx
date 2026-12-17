@@ -27,7 +27,7 @@ interface CustomerOption { id: string; name: string; gstin: string | null; state
 interface SalesDocItem { id: string; itemId: string | null; itemName: string; hsnCode: string; quantity: string; convertedQty: string; unit: string; rate: string; discountPercent: string; gstRate: string; }
 interface SalesDoc { id: string; docNumber: string; docType: DocType; billingChannel: Channel; docDate: string; customerId: string | null; customerName: string; customerPhone: string | null; customerGstin: string | null; isInterState: boolean; subtotal: string; cgstTotal: string; sgstTotal: string; igstTotal: string; grandTotal: string; items: SalesDocItem[]; }
 interface PendingRow { id: string; docNumber: string; customerName: string; itemName: string; unit: string; quantity: number; convertedQty: number; pendingQty: number; }
-interface LineItem { itemId: string; sourceItemId?: string; itemName: string; hsnCode: string; quantity: number; unit: string; rate: number; discountPercent: number; gstRate: number; lastRate?: { rate: number; discountPercent: number; voucherType: string } | null; }
+interface LineItem { itemId: string; sourceItemId?: string; itemName: string; hsnCode: string; quantity: number; unit: string; rate: number; discountPercent: number; gstRate: number; lastRate?: { rate: number; discountPercent: number; voucherType: string } | null; costPrice?: number; costingMethod?: string; }
 
 export interface SalesVoucherPageProps {
   docType: DocType; title: string; subtitle: string;
@@ -64,6 +64,7 @@ export function SalesVoucherPage({ docType, title, subtitle, nextVoucher }: Sale
   const [rateHistoryLoading, setRateHistoryLoading] = useState(false);
   const [waDoc, setWaDoc] = useState<SalesDoc | null>(null);
   const [companyCode, setCompanyCode] = useState('');
+  const [companyCostingMethod, setCompanyCostingMethod] = useState('LAST_PURCHASE');
 
   const openRateHistory = useCallback(async (idx: number) => {
     const line = lines[idx];
@@ -94,7 +95,7 @@ export function SalesVoucherPage({ docType, title, subtitle, nextVoucher }: Sale
       if (itemsRes.ok) setItems(await itemsRes.json());
       if (ledgersRes.ok) setCustomers(await ledgersRes.json());
       if (pendingRes.ok) setPendingRows(await pendingRes.json());
-      if (compRes.ok) { const comps = await compRes.json(); if (comps.length > 0) setCompanyStateCode(comps[0].stateCode || ''); }
+      if (compRes.ok) { const comps = await compRes.json(); if (comps.length > 0) { setCompanyStateCode(comps[0].stateCode || ''); setCompanyCostingMethod(comps[0].costingMethod || 'LAST_PURCHASE'); } }
     } finally { setLoading(false); }
   }
 
@@ -141,11 +142,19 @@ export function SalesVoucherPage({ docType, title, subtitle, nextVoucher }: Sale
       } catch { /* ignore */ }
     }
 
+    // Fetch cost price for profit calculation
+    let costPrice: number | undefined;
+    const costingMethod = (item as unknown as Record<string, string>).costingMethod || companyCostingMethod;
+    try {
+      const cpRes = await fetch(`/api/items/${item.id}/cost-price?method=${costingMethod}`);
+      if (cpRes.ok) { const cpData = await cpRes.json(); costPrice = cpData.costPrice; }
+    } catch { /* ignore */ }
+
     setLines((prev) => prev.map((line, i) => i === idx ? {
       ...line, itemId: item.id, itemName: item.name, hsnCode: item.hsnCode, unit: item.baseUnit,
       rate: lastRate ? lastRate.rate : baseRate,
       discountPercent: lastRate ? lastRate.discountPercent : 0,
-      gstRate: baseGst, lastRate,
+      gstRate: baseGst, lastRate, costPrice, costingMethod,
     } : line));
   }
 
@@ -298,8 +307,12 @@ export function SalesVoucherPage({ docType, title, subtitle, nextVoucher }: Sale
                   <span className="col-span-1 text-right">GST %</span>
                   <span className="col-span-1"></span>
                 </div>
-                {lines.map((line, idx) => (
-                  <div key={idx} className="grid grid-cols-12 gap-2 items-center">
+                {lines.map((line, idx) => {
+                  const effectiveRate = line.rate * (1 - line.discountPercent / 100);
+                  const lineProfit = line.costPrice != null ? (effectiveRate - line.costPrice) * line.quantity : null;
+                  const lineMargin = line.costPrice != null && effectiveRate > 0 ? ((effectiveRate - line.costPrice) / effectiveRate) * 100 : null;
+                  return (<div key={idx} className="space-y-0.5">
+                  <div className="grid grid-cols-12 gap-2 items-center">
                     <select value={line.itemId} onChange={(e) => handleSelectItem(idx, e.target.value)} className="col-span-4 flex h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs">
                       <option value="">Select Item...</option>
                       {items.map((it) => <option key={it.id} value={it.id}>{it.sku} — {it.name}</option>)}
@@ -367,7 +380,22 @@ export function SalesVoucherPage({ docType, title, subtitle, nextVoucher }: Sale
                       </Button>
                     </div>
                   </div>
-                ))}
+                  {lineProfit != null && (
+                    <div className="grid grid-cols-12 gap-2 px-1">
+                      <div className="col-span-4" />
+                      <div className="col-span-8 flex items-center gap-3 text-[11px] tabular-nums">
+                        <span className="text-muted-foreground">Cost: ₹{line.costPrice!.toFixed(2)}</span>
+                        <span className={lineProfit >= 0 ? 'text-emerald-600' : 'text-red-500'}>
+                          Profit: ₹{lineProfit.toFixed(2)}
+                        </span>
+                        <span className={lineMargin != null && lineMargin >= 0 ? 'text-emerald-600' : 'text-red-500'}>
+                          ({lineMargin != null ? lineMargin.toFixed(1) : '0'}% margin)
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                  </div>);
+                })}
                 <button type="button" onClick={() => setLines((prev) => [...prev, { itemId: '', itemName: '', hsnCode: '', quantity: 1, unit: 'PCS', rate: 0, discountPercent: 0, gstRate: 18 }])} className="text-sm font-medium text-primary hover:underline">
                   + Add Line Item
                 </button>
@@ -378,6 +406,20 @@ export function SalesVoucherPage({ docType, title, subtitle, nextVoucher }: Sale
                   <span>Taxable: ₹{totals.taxable.toFixed(2)}</span>
                   <span>{isInterState ? `IGST: ₹${totals.gst.toFixed(2)}` : `CGST: ₹${(totals.gst / 2).toFixed(2)} + SGST: ₹${(totals.gst / 2).toFixed(2)}`}</span>
                   <span className="font-semibold text-foreground text-base">Grand Total: ₹{totals.grand.toFixed(2)}</span>
+                  {(() => {
+                    const totalProfit = lines.reduce((sum, l) => {
+                      if (l.costPrice == null) return sum;
+                      const eff = l.rate * (1 - l.discountPercent / 100);
+                      return sum + (eff - l.costPrice) * l.quantity;
+                    }, 0);
+                    const hasAnyProfit = lines.some(l => l.costPrice != null);
+                    if (!hasAnyProfit) return null;
+                    return (
+                      <span className={`font-semibold text-base ${totalProfit >= 0 ? 'text-emerald-600' : 'text-red-500'}`}>
+                        Est. Profit: ₹{totalProfit.toFixed(2)}
+                      </span>
+                    );
+                  })()}
                 </div>
                 <Button type="submit">{editingId ? 'Update Document' : 'Save Document'}</Button>
               </div>
