@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getActiveDb } from '@/lib/tenant-prisma';
+import { generateDocNumber } from '@/lib/doc-number';
 
 export async function GET(request: Request) {
   try {
@@ -38,7 +39,14 @@ export async function POST(request: Request) {
     }
 
     const count = await db.receiptVoucher.count();
-    const voucherNumber = `REC-${String(count + 1).padStart(5, '0')}`;
+    const company = await db.company.findFirst({ where: { isDefault: true } });
+    const voucherNumber = generateDocNumber('REC-', count, {
+      fyBasedSeries: company?.fyBasedSeries,
+      shortcodeBasedSeries: company?.shortcodeBasedSeries,
+      seriesShortcode: company?.seriesShortcode,
+      financialYearStart: company?.financialYearStart,
+      padLength: 5,
+    });
 
     const created = await db.receiptVoucher.create({
       data: {

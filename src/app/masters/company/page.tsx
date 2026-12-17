@@ -17,6 +17,7 @@ interface Company {
   phone: string | null; email: string | null; invoicePrefix: string; isDefault: boolean;
   bankName: string | null; bankAccountNo: string | null; bankIfsc: string | null;
   costingMethod?: string; website?: string | null; financialYearStart?: number;
+  fyBasedSeries?: boolean; shortcodeBasedSeries?: boolean; seriesShortcode?: string | null;
 }
 
 export default function CompanyMasterPage() {

@@ -39,6 +39,9 @@ export async function POST(request: Request) {
       invoicePrefix,
       financialYearStart,
       costingMethod,
+      fyBasedSeries,
+      shortcodeBasedSeries,
+      seriesShortcode,
       isDefault,
     } = body;
 
@@ -73,6 +76,9 @@ export async function POST(request: Request) {
         invoicePrefix: invoicePrefix || 'INV-',
         financialYearStart: Number(financialYearStart) || 4,
         costingMethod: costingMethod || 'LAST_PURCHASE',
+        fyBasedSeries: Boolean(fyBasedSeries),
+        shortcodeBasedSeries: Boolean(shortcodeBasedSeries),
+        seriesShortcode: seriesShortcode || null,
         isDefault: Boolean(isDefault),
       },
     });

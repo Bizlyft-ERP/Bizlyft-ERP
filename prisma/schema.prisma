@@ -28,6 +28,9 @@ model Company {
   invoicePrefix      String   @default("INV-") @db.NVarChar(10)
   financialYearStart Int      @default(4)
   costingMethod      String   @default("LAST_PURCHASE") @db.NVarChar(20)
+  fyBasedSeries      Boolean  @default(false)
+  shortcodeBasedSeries Boolean @default(false)
+  seriesShortcode    String?  @db.NVarChar(10)
   isDefault          Boolean  @default(false)
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt

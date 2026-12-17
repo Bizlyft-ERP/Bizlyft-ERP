@@ -15,6 +15,7 @@ interface CompanyData {
   bankName: string | null; bankAccountNo: string | null; bankIfsc: string | null;
   invoicePrefix: string; costingMethod?: string; isDefault: boolean;
   financialYearStart?: number;
+  fyBasedSeries?: boolean; shortcodeBasedSeries?: boolean; seriesShortcode?: string | null;
 }
 
 interface CompanyFormProps {
@@ -37,6 +38,9 @@ export function CompanyForm({ onSaved, onCancel, initialData }: CompanyFormProps
     bankName: initialData?.bankName || '', bankAccountNo: initialData?.bankAccountNo || '',
     bankIfsc: initialData?.bankIfsc || '', invoicePrefix: initialData?.invoicePrefix || 'INV-',
     costingMethod: initialData?.costingMethod || 'LAST_PURCHASE',
+    fyBasedSeries: initialData?.fyBasedSeries === true,
+    shortcodeBasedSeries: initialData?.shortcodeBasedSeries === true,
+    seriesShortcode: initialData?.seriesShortcode || '',
     isDefault: initialData?.isDefault ?? true,
   });
 
@@ -113,6 +117,48 @@ export function CompanyForm({ onSaved, onCancel, initialData }: CompanyFormProps
               </select>
               <p className="text-[11px] text-muted-foreground leading-tight">Default method for calculating item cost price on sales forms. Can be overridden per item.</p>
             </div>
+          </div>
+
+          <div className="border rounded-lg p-4 space-y-4 bg-muted/30">
+            <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Voucher series settings</div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <Checkbox id="fyBasedSeries" checked={form.fyBasedSeries}
+                    onCheckedChange={(checked) => setForm({ ...form, fyBasedSeries: checked === true })} />
+                  <div>
+                    <Label htmlFor="fyBasedSeries" className="text-sm">FY based series</Label>
+                    <p className="text-[11px] text-muted-foreground leading-tight">Adds financial year to voucher numbers, e.g. 25-26/INV-0001</p>
+                  </div>
+                </div>
+              </div>
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <Checkbox id="shortcodeBasedSeries" checked={form.shortcodeBasedSeries}
+                    onCheckedChange={(checked) => setForm({ ...form, shortcodeBasedSeries: checked === true })} />
+                  <div>
+                    <Label htmlFor="shortcodeBasedSeries" className="text-sm">Shortcode based series</Label>
+                    <p className="text-[11px] text-muted-foreground leading-tight">Adds a custom shortcode prefix, e.g. HQ/INV-0001</p>
+                  </div>
+                </div>
+                {form.shortcodeBasedSeries && (
+                  <FormField label="Series Shortcode" value={form.seriesShortcode}
+                    onChange={(v) => setForm({ ...form, seriesShortcode: v.toUpperCase() })}
+                    placeholder="HQ" hint="Short code for this company's voucher series (e.g. HQ, MUM, DEL)" />
+                )}
+              </div>
+            </div>
+            {(form.fyBasedSeries || form.shortcodeBasedSeries) && (
+              <div className="text-xs text-muted-foreground bg-background rounded-md px-3 py-2 border">
+                Preview: <span className="font-mono font-medium text-foreground">
+                  {form.fyBasedSeries ? (() => { const now = new Date(); const y = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1; return `${String(y).slice(2)}-${String(y + 1).slice(2)}`; })() : ''}
+                  {form.fyBasedSeries && form.shortcodeBasedSeries ? '/' : ''}
+                  {form.shortcodeBasedSeries && form.seriesShortcode ? form.seriesShortcode : ''}
+                  {(form.fyBasedSeries || form.shortcodeBasedSeries) ? '/' : ''}
+                  INV-0001
+                </span>
+              </div>
+            )}
           </div>
           <div className="flex items-center gap-2">
             <Checkbox

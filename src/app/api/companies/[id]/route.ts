@@ -35,6 +35,9 @@ export async function PATCH(request: Request, { params }: Params) {
         ...(body.invoicePrefix !== undefined && { invoicePrefix: body.invoicePrefix || 'INV-' }),
         ...(body.financialYearStart !== undefined && { financialYearStart: Number(body.financialYearStart) || 4 }),
         ...(body.costingMethod !== undefined && { costingMethod: body.costingMethod || 'LAST_PURCHASE' }),
+        ...(body.fyBasedSeries !== undefined && { fyBasedSeries: Boolean(body.fyBasedSeries) }),
+        ...(body.shortcodeBasedSeries !== undefined && { shortcodeBasedSeries: Boolean(body.shortcodeBasedSeries) }),
+        ...(body.seriesShortcode !== undefined && { seriesShortcode: body.seriesShortcode || null }),
         ...(body.isDefault !== undefined && { isDefault: Boolean(body.isDefault) }),
       },
     });

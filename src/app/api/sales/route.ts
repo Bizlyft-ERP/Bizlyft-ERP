@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getActiveDb } from '@/lib/tenant-prisma';
 import { createStockMovements } from '@/lib/stock-movements';
+import { generateDocNumber } from '@/lib/doc-number';
 
 const PREFIX_MAP: Record<string, string> = {
   SALES_ENQUIRY: 'ENQ-',
@@ -52,7 +53,13 @@ export async function POST(request: Request) {
     }
 
     const count = await db.salesDocument.count({ where: { docType } });
-    const docNumber = `${PREFIX_MAP[docType]}${String(count + 1).padStart(4, '0')}`;
+    const company = await db.company.findFirst({ where: { isDefault: true } });
+    const docNumber = generateDocNumber(PREFIX_MAP[docType], count, {
+      fyBasedSeries: company?.fyBasedSeries,
+      shortcodeBasedSeries: company?.shortcodeBasedSeries,
+      seriesShortcode: company?.seriesShortcode,
+      financialYearStart: company?.financialYearStart,
+    });
 
     let subtotal = 0;
     let cgstTotal = 0;
