@@ -69,6 +69,27 @@ export async function GET(request: Request) {
       .map(i => ({ ...i, margin: i.totalRevenue > 0 ? (i.totalProfit / i.totalRevenue) * 100 : 0 }))
       .sort((a, b) => b.totalProfit - a.totalProfit);
 
+    // Monthly trend
+    const monthlyMap = new Map<string, { month: string; revenue: number; profit: number; count: number }>();
+    for (const d of documentSummary) {
+      const dt = new Date(d.docDate as unknown as string);
+      const key = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+      const existing = monthlyMap.get(key) || { month: key, revenue: 0, profit: 0, count: 0 };
+      existing.revenue += d.subtotal;
+      existing.profit += d.totalProfit;
+      existing.count += 1;
+      monthlyMap.set(key, existing);
+    }
+    const monthlyTrend = Array.from(monthlyMap.values())
+      .sort((a, b) => a.month.localeCompare(b.month))
+      .map(m => ({
+        month: m.month,
+        revenue: Math.round(m.revenue * 100) / 100,
+        profit: Math.round(m.profit * 100) / 100,
+        margin: m.revenue > 0 ? Math.round((m.profit / m.revenue) * 10000) / 100 : 0,
+        invoiceCount: m.count,
+      }));
+
     // Totals
     const totalRevenue = documentSummary.reduce((s, d) => s + d.subtotal, 0);
     const totalProfit = documentSummary.reduce((s, d) => s + d.totalProfit, 0);
@@ -82,6 +103,7 @@ export async function GET(request: Request) {
       invoiceCount: docs.length,
       documentSummary,
       itemSummary,
+      monthlyTrend,
     });
   } catch (e: unknown) {
     console.error('GET /api/reports/profit-report error:', e);

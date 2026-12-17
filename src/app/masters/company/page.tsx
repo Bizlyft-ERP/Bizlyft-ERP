@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Building2, Plus, CheckCircle2 } from 'lucide-react';
+import { Building2, Plus, CheckCircle2, Pencil } from 'lucide-react';
 import { TableSkeleton } from '@/components/TableSkeleton';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -15,12 +15,15 @@ interface Company {
   id: string; name: string; legalName: string | null; gstin: string; pan: string | null;
   stateCode: string; stateName: string; address: string; city: string; pincode: string;
   phone: string | null; email: string | null; invoicePrefix: string; isDefault: boolean;
+  bankName: string | null; bankAccountNo: string | null; bankIfsc: string | null;
+  costingMethod?: string; website?: string | null; financialYearStart?: number;
 }
 
 export default function CompanyMasterPage() {
   const [companies, setCompanies] = useState<Company[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
+  const [editingCompany, setEditingCompany] = useState<Company | null>(null);
 
   async function loadCompanies() {
     setLoading(true);
@@ -48,10 +51,11 @@ export default function CompanyMasterPage() {
         )}
       </div>
 
-      {showForm && (
+      {(showForm || editingCompany) && (
         <CompanyForm
-          onSaved={() => { setShowForm(false); loadCompanies(); }}
-          onCancel={() => setShowForm(false)}
+          initialData={editingCompany || undefined}
+          onSaved={() => { setShowForm(false); setEditingCompany(null); loadCompanies(); }}
+          onCancel={() => { setShowForm(false); setEditingCompany(null); }}
         />
       )}
 
@@ -75,6 +79,7 @@ export default function CompanyMasterPage() {
                   <TableHead>City</TableHead>
                   <TableHead>Prefix</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead className="w-16"></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -91,6 +96,12 @@ export default function CompanyMasterPage() {
                           <CheckCircle2 className="w-3 h-3 mr-1" /> Default
                         </Badge>
                       )}
+                    </TableCell>
+                    <TableCell>
+                      <Button variant="ghost" size="icon" className="h-8 w-8"
+                        onClick={() => { setEditingCompany(c); setShowForm(false); }}>
+                        <Pencil className="w-3.5 h-3.5" />
+                      </Button>
                     </TableCell>
                   </TableRow>
                 ))}

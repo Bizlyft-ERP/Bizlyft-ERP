@@ -18,10 +18,14 @@ interface ItemRow {
   itemId: string; itemName: string; totalQty: number; totalRevenue: number;
   totalCost: number; totalProfit: number; margin: number;
 }
+interface MonthRow {
+  month: string; revenue: number; profit: number; margin: number; invoiceCount: number;
+}
 interface ReportData {
   totalRevenue: number; totalProfit: number; totalGrand: number;
   overallMargin: number; invoiceCount: number;
   documentSummary: DocRow[]; itemSummary: ItemRow[];
+  monthlyTrend: MonthRow[];
 }
 
 const fmt = (n: number) => n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -114,6 +118,8 @@ export default function ProfitReportPage() {
               icon={data.overallMargin >= 0 ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
               className={data.overallMargin >= 0 ? 'text-emerald-600' : 'text-red-500'} />
           </div>
+
+          {data.monthlyTrend.length > 1 && <ProfitTrendChart data={data.monthlyTrend} />}
 
           <Card>
             <CardHeader className="flex-row items-center justify-between space-y-0 pb-3">
@@ -224,6 +230,76 @@ export default function ProfitReportPage() {
         </>
       )}
     </div>
+  );
+}
+
+function ProfitTrendChart({ data }: { data: MonthRow[] }) {
+  const chartH = 200;
+  const chartW = 640;
+  const pad = { top: 20, right: 20, bottom: 40, left: 70 };
+  const w = chartW - pad.left - pad.right;
+  const h = chartH - pad.top - pad.bottom;
+
+  const maxVal = Math.max(...data.map(d => Math.max(Math.abs(d.revenue), Math.abs(d.profit))), 1);
+  const barW = Math.min(24, w / data.length / 2.5);
+  const gap = w / data.length;
+
+  const y = (v: number) => pad.top + h - (v / maxVal) * h;
+  const fmtMonth = (m: string) => {
+    const [yr, mo] = m.split('-');
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return `${months[parseInt(mo) - 1]} '${yr.slice(2)}`;
+  };
+
+  const gridLines = 4;
+  const gridVals = Array.from({ length: gridLines + 1 }, (_, i) => Math.round((maxVal / gridLines) * i));
+
+  return (
+    <Card>
+      <CardHeader className="pb-2">
+        <CardTitle className="text-sm flex items-center gap-2">
+          <TrendingUp className="w-4 h-4" />
+          Monthly profit trend
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <svg viewBox={`0 0 ${chartW} ${chartH}`} className="w-full" style={{ maxHeight: 240 }}>
+          {gridVals.map((v) => (
+            <g key={v}>
+              <line x1={pad.left} x2={chartW - pad.right} y1={y(v)} y2={y(v)} stroke="currentColor" strokeOpacity={0.1} />
+              <text x={pad.left - 8} y={y(v) + 4} textAnchor="end" className="fill-muted-foreground" style={{ fontSize: 10 }}>
+                ₹{v >= 100000 ? `${(v / 100000).toFixed(1)}L` : v >= 1000 ? `${(v / 1000).toFixed(0)}K` : v}
+              </text>
+            </g>
+          ))}
+          {data.map((d, i) => {
+            const cx = pad.left + gap * i + gap / 2;
+            return (
+              <g key={d.month}>
+                <rect x={cx - barW} y={y(Math.max(0, d.revenue))} width={barW} height={Math.abs((d.revenue / maxVal) * h)}
+                  rx={2} fill="#007AFF" fillOpacity={0.25} />
+                <rect x={cx} y={y(Math.max(0, d.profit))} width={barW} height={Math.abs((d.profit / maxVal) * h)}
+                  rx={2} fill={d.profit >= 0 ? '#059669' : '#ef4444'} fillOpacity={0.8} />
+                <text x={cx} y={chartH - pad.bottom + 16} textAnchor="middle" className="fill-muted-foreground" style={{ fontSize: 10 }}>
+                  {fmtMonth(d.month)}
+                </text>
+              </g>
+            );
+          })}
+          <line x1={pad.left} x2={chartW - pad.right} y1={y(0)} y2={y(0)} stroke="currentColor" strokeOpacity={0.3} />
+        </svg>
+        <div className="flex items-center justify-center gap-6 mt-2 text-xs text-muted-foreground">
+          <span className="flex items-center gap-1.5">
+            <span className="w-3 h-3 rounded-sm" style={{ background: '#007AFF', opacity: 0.25 }} />
+            Revenue
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="w-3 h-3 rounded-sm" style={{ background: '#059669', opacity: 0.8 }} />
+            Profit
+          </span>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 

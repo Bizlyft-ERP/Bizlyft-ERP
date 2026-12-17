@@ -27,6 +27,7 @@ export async function PATCH(
       sellingPrice,
       mrp,
       minStockLevel,
+      costingMethod,
     } = body;
 
     if (!sku || !name || !category || !hsnCode || !gstSlabId) {
@@ -54,6 +55,7 @@ export async function PATCH(
         sellingPrice: Number(sellingPrice) || 0,
         mrp: mrp ? Number(mrp) : null,
         minStockLevel: Number(minStockLevel) || 0,
+        costingMethod: costingMethod || null,
       },
       include: { gstSlab: true },
     });

@@ -8,18 +8,36 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { FormField } from '@/components/ui/form-field';
 
+interface CompanyData {
+  id?: string; name: string; legalName: string | null; gstin: string; pan: string | null;
+  stateCode: string; stateName: string; address: string; city: string; pincode: string;
+  phone: string | null; email: string | null; website?: string | null;
+  bankName: string | null; bankAccountNo: string | null; bankIfsc: string | null;
+  invoicePrefix: string; costingMethod?: string; isDefault: boolean;
+  financialYearStart?: number;
+}
+
 interface CompanyFormProps {
   onSaved: () => void;
   onCancel: () => void;
+  initialData?: CompanyData;
 }
 
-export function CompanyForm({ onSaved, onCancel }: CompanyFormProps) {
+export function CompanyForm({ onSaved, onCancel, initialData }: CompanyFormProps) {
+  const isEdit = !!initialData?.id;
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({
-    name: '', legalName: '', gstin: '', pan: '', stateCode: '', stateName: '',
-    address: '', city: '', pincode: '', phone: '', email: '',
-    bankName: '', bankAccountNo: '', bankIfsc: '', invoicePrefix: 'INV-', costingMethod: 'LAST_PURCHASE', isDefault: true,
+    name: initialData?.name || '', legalName: initialData?.legalName || '',
+    gstin: initialData?.gstin || '', pan: initialData?.pan || '',
+    stateCode: initialData?.stateCode || '', stateName: initialData?.stateName || '',
+    address: initialData?.address || '', city: initialData?.city || '',
+    pincode: initialData?.pincode || '', phone: initialData?.phone || '',
+    email: initialData?.email || '',
+    bankName: initialData?.bankName || '', bankAccountNo: initialData?.bankAccountNo || '',
+    bankIfsc: initialData?.bankIfsc || '', invoicePrefix: initialData?.invoicePrefix || 'INV-',
+    costingMethod: initialData?.costingMethod || 'LAST_PURCHASE',
+    isDefault: initialData?.isDefault ?? true,
   });
 
   async function handleSubmit(e: React.FormEvent) {
@@ -27,8 +45,9 @@ export function CompanyForm({ onSaved, onCancel }: CompanyFormProps) {
     setError('');
     setSubmitting(true);
     try {
-      const res = await fetch('/api/companies', {
-        method: 'POST',
+      const url = isEdit ? `/api/companies/${initialData!.id}` : '/api/companies';
+      const res = await fetch(url, {
+        method: isEdit ? 'PATCH' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
       });
@@ -45,7 +64,7 @@ export function CompanyForm({ onSaved, onCancel }: CompanyFormProps) {
     <Card>
       <CardHeader>
         <div className="flex items-center justify-between">
-          <CardTitle>New Company</CardTitle>
+          <CardTitle>{isEdit ? 'Edit Company' : 'New Company'}</CardTitle>
           <Button variant="ghost" size="sm" onClick={onCancel}>Cancel</Button>
         </div>
       </CardHeader>
@@ -108,7 +127,7 @@ export function CompanyForm({ onSaved, onCancel }: CompanyFormProps) {
           </div>
           <div className="flex justify-end">
             <Button type="submit" disabled={submitting}>
-              {submitting ? 'Saving...' : 'Save Company'}
+              {submitting ? 'Saving...' : isEdit ? 'Update Company' : 'Save Company'}
             </Button>
           </div>
         </form>
