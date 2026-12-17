@@ -399,8 +399,9 @@ model PrintTemplate {
   name      String   @db.NVarChar(100)
   formType  String   @db.NVarChar(30) // SALES_INVOICE, SALES_QUOTATION, etc.
   paperSize String   @db.NVarChar(10) // A4, A5, A3, Letter
-  fileName  String   @db.NVarChar(255) // .rpt file name in reports folder
-  active    Boolean  @default(true)
+  fileName   String   @db.NVarChar(255) // .rpt file name in reports folder
+  copyLabels String   @default("Original") @db.NVarChar(500) // comma-separated: Original,Duplicate,Triplicate
+  active     Boolean  @default(true)
   isDefault Boolean  @default(false)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

@@ -15,6 +15,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   if (body.paperSize !== undefined) data.paperSize = body.paperSize;
   if (body.fileName !== undefined) data.fileName = body.fileName.trim();
   if (body.active !== undefined) data.active = body.active;
+  if (body.copyLabels !== undefined) data.copyLabels = body.copyLabels.trim() || 'Original';
 
   if (body.isDefault === true) {
     const existing = await prisma.printTemplate.findUnique({ where: { id } });

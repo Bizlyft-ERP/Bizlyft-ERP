@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  const { name, formType, paperSize, fileName, isDefault } = await request.json();
+  const { name, formType, paperSize, fileName, isDefault, copyLabels } = await request.json();
   if (!name?.trim() || !formType || !paperSize || !fileName?.trim()) {
     return NextResponse.json({ error: 'Name, form type, paper size, and file name are required' }, { status: 400 });
   }
@@ -38,7 +38,7 @@ export async function POST(request: Request) {
   }
 
   const template = await prisma.printTemplate.create({
-    data: { name: name.trim(), formType, paperSize, fileName: fileName.trim(), isDefault: !!isDefault },
+    data: { name: name.trim(), formType, paperSize, fileName: fileName.trim(), isDefault: !!isDefault, copyLabels: copyLabels?.trim() || 'Original' },
   });
   return NextResponse.json(template, { status: 201 });
 }

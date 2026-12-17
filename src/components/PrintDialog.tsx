@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Printer, X, FileText, Star, Loader2, Download } from 'lucide-react';
+import { Printer, X, FileText, Star, Loader2, Download, Copy } from 'lucide-react';
 
 interface PrintTemplate {
   id: string;
@@ -10,6 +10,7 @@ interface PrintTemplate {
   formType: string;
   paperSize: string;
   fileName: string;
+  copyLabels: string;
   isDefault: boolean;
 }
 
@@ -24,6 +25,7 @@ export function PrintDialog({ formType, parameters, trigger }: PrintDialogProps)
   const [templates, setTemplates] = useState<PrintTemplate[]>([]);
   const [selected, setSelected] = useState<PrintTemplate | null>(null);
   const [loading, setLoading] = useState(false);
+  const [printing, setPrinting] = useState(false);
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
 
   useEffect(() => {
@@ -41,19 +43,17 @@ export function PrintDialog({ formType, parameters, trigger }: PrintDialogProps)
     if (!selected || !open) return;
     setPdfUrl(null);
     setLoading(true);
+    const labels = (selected.copyLabels || 'Original').split(',').map(l => l.trim());
     fetch('/api/reports/print', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ templateName: selected.fileName, parameters }),
+      body: JSON.stringify({ templateName: selected.fileName, parameters: { ...parameters, CopyType: labels[0] } }),
     })
       .then((r) => {
         if (!r.ok) throw new Error('Failed to render');
         return r.blob();
       })
-      .then((blob) => {
-        const url = URL.createObjectURL(blob);
-        setPdfUrl(url);
-      })
+      .then((blob) => setPdfUrl(URL.createObjectURL(blob)))
       .catch(() => setPdfUrl(null))
       .finally(() => setLoading(false));
 
@@ -66,16 +66,40 @@ export function PrintDialog({ formType, parameters, trigger }: PrintDialogProps)
     setPdfUrl(null);
   }
 
-  function handlePrint() {
-    if (!pdfUrl) return;
-    const iframe = document.createElement('iframe');
-    iframe.style.display = 'none';
-    iframe.src = pdfUrl;
-    document.body.appendChild(iframe);
-    iframe.onload = () => {
-      iframe.contentWindow?.print();
-      setTimeout(() => document.body.removeChild(iframe), 1000);
-    };
+  async function handlePrint() {
+    if (!selected) return;
+    const labels = (selected.copyLabels || 'Original').split(',').map(l => l.trim());
+    setPrinting(true);
+
+    try {
+      for (const label of labels) {
+        const res = await fetch('/api/reports/print', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ templateName: selected.fileName, parameters: { ...parameters, CopyType: label } }),
+        });
+        if (!res.ok) continue;
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+
+        await new Promise<void>((resolve) => {
+          const iframe = document.createElement('iframe');
+          iframe.style.display = 'none';
+          iframe.src = url;
+          document.body.appendChild(iframe);
+          iframe.onload = () => {
+            iframe.contentWindow?.print();
+            setTimeout(() => {
+              document.body.removeChild(iframe);
+              URL.revokeObjectURL(url);
+              resolve();
+            }, 1500);
+          };
+        });
+      }
+    } finally {
+      setPrinting(false);
+    }
   }
 
   function handleDownload() {
@@ -85,6 +109,8 @@ export function PrintDialog({ formType, parameters, trigger }: PrintDialogProps)
     a.download = `${selected.name.replace(/\s+/g, '_')}.pdf`;
     a.click();
   }
+
+  const copyCount = selected ? (selected.copyLabels || 'Original').split(',').length : 1;
 
   return (
     <>
@@ -112,41 +138,61 @@ export function PrintDialog({ formType, parameters, trigger }: PrintDialogProps)
                 {templates.length === 0 ? (
                   <p className="text-xs text-muted-foreground py-4 text-center">No templates available for this form.</p>
                 ) : (
-                  templates.map((t) => (
-                    <button
-                      key={t.id}
-                      onClick={() => setSelected(t)}
-                      className={`w-full text-left px-3 py-2.5 rounded-lg text-sm transition-colors ${selected?.id === t.id ? 'bg-primary/10 text-primary' : 'hover:bg-muted'}`}
-                    >
-                      <div className="flex items-center gap-2">
-                        <FileText className="w-4 h-4 shrink-0" />
-                        <div className="min-w-0">
-                          <div className="font-medium truncate flex items-center gap-1">
-                            {t.name}
-                            {t.isDefault && <Star className="w-3 h-3 text-amber-500 shrink-0" />}
+                  templates.map((t) => {
+                    const labels = (t.copyLabels || 'Original').split(',');
+                    return (
+                      <button
+                        key={t.id}
+                        onClick={() => setSelected(t)}
+                        className={`w-full text-left px-3 py-2.5 rounded-lg text-sm transition-colors ${selected?.id === t.id ? 'bg-primary/10 text-primary' : 'hover:bg-muted'}`}
+                      >
+                        <div className="flex items-center gap-2">
+                          <FileText className="w-4 h-4 shrink-0" />
+                          <div className="min-w-0">
+                            <div className="font-medium truncate flex items-center gap-1">
+                              {t.name}
+                              {t.isDefault && <Star className="w-3 h-3 text-amber-500 shrink-0" />}
+                            </div>
+                            <div className="text-[10px] text-muted-foreground flex items-center gap-1">
+                              {t.paperSize}
+                              {labels.length > 1 && <><Copy className="w-2.5 h-2.5" /> ×{labels.length}</>}
+                            </div>
                           </div>
-                          <div className="text-[10px] text-muted-foreground">{t.paperSize}</div>
                         </div>
-                      </div>
-                    </button>
-                  ))
+                      </button>
+                    );
+                  })
                 )}
               </div>
 
               {/* Preview */}
-              <div className="flex-1 bg-muted/30 flex items-center justify-center p-4">
-                {loading ? (
-                  <div className="flex flex-col items-center gap-2 text-muted-foreground">
-                    <Loader2 className="w-8 h-8 animate-spin" />
-                    <p className="text-sm">Generating preview...</p>
+              <div className="flex-1 bg-muted/30 flex flex-col min-h-0">
+                {selected && copyCount > 1 && (
+                  <div className="px-4 pt-3 flex gap-1.5 flex-wrap">
+                    {(selected.copyLabels || 'Original').split(',').map((label, i) => (
+                      <span key={i} className="text-[10px] px-2 py-1 rounded-md bg-primary/10 text-primary font-medium">
+                        {label.trim()}
+                      </span>
+                    ))}
+                    <span className="text-[10px] text-muted-foreground self-center ml-1">
+                      — {copyCount} copies will be sent to printer
+                    </span>
                   </div>
-                ) : pdfUrl ? (
-                  <iframe src={pdfUrl} className="w-full h-full rounded border bg-white" title="Print preview" />
-                ) : (
-                  <p className="text-sm text-muted-foreground">
-                    {templates.length === 0 ? 'No templates assigned to this form.' : 'Select a format to preview.'}
-                  </p>
                 )}
+                <div className="flex-1 flex items-center justify-center p-4">
+                  {loading ? (
+                    <div className="flex flex-col items-center gap-2 text-muted-foreground">
+                      <Loader2 className="w-8 h-8 animate-spin" />
+                      <p className="text-sm">Generating preview...</p>
+                    </div>
+                  ) : pdfUrl ? (
+                    <iframe src={pdfUrl} className="w-full h-full rounded border bg-white" title="Print preview" />
+                  ) : (
+                    <p className="text-sm text-muted-foreground">
+                      {templates.length === 0 ? 'No templates assigned to this form.' : 'Select a format to preview.'}
+                    </p>
+                  )}
+                </div>
               </div>
             </div>
 
@@ -155,8 +201,12 @@ export function PrintDialog({ formType, parameters, trigger }: PrintDialogProps)
               <Button variant="outline" size="sm" onClick={handleDownload} disabled={!pdfUrl}>
                 <Download className="w-4 h-4 mr-1" /> Download PDF
               </Button>
-              <Button size="sm" onClick={handlePrint} disabled={!pdfUrl}>
-                <Printer className="w-4 h-4 mr-1" /> Print
+              <Button size="sm" onClick={handlePrint} disabled={!pdfUrl || printing}>
+                {printing ? (
+                  <><Loader2 className="w-4 h-4 mr-1 animate-spin" /> Printing...</>
+                ) : (
+                  <><Printer className="w-4 h-4 mr-1" /> Print{copyCount > 1 ? ` (${copyCount} copies)` : ''}</>
+                )}
               </Button>
             </div>
           </div>

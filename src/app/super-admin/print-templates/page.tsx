@@ -14,6 +14,7 @@ interface PrintTemplate {
   formType: string;
   paperSize: string;
   fileName: string;
+  copyLabels: string;
   active: boolean;
   isDefault: boolean;
 }
@@ -41,6 +42,7 @@ export default function PrintTemplatesPage() {
   const [formType, setFormType] = useState('');
   const [paperSize, setPaperSize] = useState('A4');
   const [fileName, setFileName] = useState('');
+  const [copyLabels, setCopyLabels] = useState('Original');
   const [isDefault, setIsDefault] = useState(false);
   const [filterForm, setFilterForm] = useState('');
 
@@ -51,15 +53,15 @@ export default function PrintTemplatesPage() {
   useEffect(() => { load(); }, []);
 
   function startNew() {
-    setEditing(null); setName(''); setFormType(''); setPaperSize('A4'); setFileName(''); setIsDefault(false); setShowForm(true);
+    setEditing(null); setName(''); setFormType(''); setPaperSize('A4'); setFileName(''); setCopyLabels('Original'); setIsDefault(false); setShowForm(true);
   }
   function startEdit(t: PrintTemplate) {
-    setEditing(t); setName(t.name); setFormType(t.formType); setPaperSize(t.paperSize); setFileName(t.fileName); setIsDefault(t.isDefault); setShowForm(true);
+    setEditing(t); setName(t.name); setFormType(t.formType); setPaperSize(t.paperSize); setFileName(t.fileName); setCopyLabels(t.copyLabels || 'Original'); setIsDefault(t.isDefault); setShowForm(true);
   }
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
-    const body = { name, formType, paperSize, fileName, isDefault };
+    const body = { name, formType, paperSize, fileName, copyLabels, isDefault };
     if (editing) {
       const res = await fetch(`/api/print-templates/${editing.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       if (res.ok) { toast.success('Template updated'); setShowForm(false); await load(); } else { toast.error((await res.json()).error); }
@@ -139,6 +141,11 @@ export default function PrintTemplatesPage() {
                   <Label className="text-xs">Report File Name * (.rpt)</Label>
                   <Input value={fileName} onChange={(e) => setFileName(e.target.value)} placeholder="SalesInvoice_A4.rpt" required />
                 </div>
+                <div className="space-y-1.5 col-span-2">
+                  <Label className="text-xs">Copy Labels (comma-separated)</Label>
+                  <Input value={copyLabels} onChange={(e) => setCopyLabels(e.target.value)} placeholder="Original,Duplicate,Triplicate" />
+                  <p className="text-[10px] text-muted-foreground">Each label prints a separate copy with that text in the header. e.g. Original,Duplicate,Triplicate</p>
+                </div>
               </div>
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" checked={isDefault} onChange={(e) => setIsDefault(e.target.checked)} className="accent-primary" />
@@ -172,7 +179,7 @@ export default function PrintTemplatesPage() {
                         {t.isDefault && <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300 flex items-center gap-0.5"><Star className="w-2.5 h-2.5" /> Default</span>}
                         {!t.active && <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">Inactive</span>}
                       </div>
-                      <p className="text-xs text-muted-foreground">{t.paperSize} · {t.fileName}</p>
+                      <p className="text-xs text-muted-foreground">{t.paperSize} · {t.fileName} · {(t.copyLabels || 'Original').split(',').length} {(t.copyLabels || 'Original').split(',').length === 1 ? 'copy' : 'copies'} ({t.copyLabels || 'Original'})</p>
                     </div>
                     <div className="flex gap-1">
                       {!t.isDefault && t.active && <Button variant="ghost" size="sm" onClick={() => setDefault(t)} title="Set as default"><Star className="w-4 h-4" /></Button>}
