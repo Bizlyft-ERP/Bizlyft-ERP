@@ -100,9 +100,9 @@ export default function WelcomePage() {
           animation: success ? `exitScale 400ms ${spring} forwards` : undefined,
         }}
       >
-        <div className="flex-1 flex flex-col lg:flex-row">
+        <div className="flex-1 flex flex-col lg:flex-row max-w-7xl mx-auto w-full">
           {/* Left: Hero */}
-          <div className="flex-1 flex flex-col justify-center px-6 sm:px-12 lg:px-20 py-12 lg:py-0">
+          <div className="flex-1 flex flex-col justify-center px-6 sm:px-12 lg:px-16 py-12 lg:py-0">
             <div className="max-w-xl">
               {/* Logo */}
               <div

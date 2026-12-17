@@ -6,5 +6,5 @@ export async function GET() {
   if (!session) {
     return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
   }
-  return NextResponse.json({ role: session.role, username: session.username });
+  return NextResponse.json({ role: session.role, username: session.username, companyCode: session.companyCode || null });
 }

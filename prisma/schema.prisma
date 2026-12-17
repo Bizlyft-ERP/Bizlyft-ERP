@@ -407,3 +407,17 @@ model PrintTemplate {
 
   @@index([formType])
 }
+
+model PrintCode {
+  id          String   @id @default(cuid()) @db.NVarChar(30)
+  code        String   @unique @db.NVarChar(50)
+  docType     String   @db.NVarChar(30)
+  docId       String   @db.NVarChar(30)
+  docNumber   String   @db.NVarChar(50)
+  companyCode String   @db.NVarChar(20)
+  templateId  String?  @db.NVarChar(30)
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+
+  @@index([code])
+}

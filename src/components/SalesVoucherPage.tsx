@@ -3,8 +3,9 @@
 import { useEffect, useState, useCallback } from 'react';
 import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
-import { FileText, Plus, Trash2, ArrowRightCircle, Clock, Pencil, History, Printer } from 'lucide-react';
+import { FileText, Plus, Trash2, ArrowRightCircle, Clock, Pencil, History, Printer, MessageCircle } from 'lucide-react';
 import { PrintDialog } from '@/components/PrintDialog';
+import { WhatsAppModal } from '@/components/WhatsAppModal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -61,6 +62,8 @@ export function SalesVoucherPage({ docType, title, subtitle, nextVoucher }: Sale
   const [rateHistory, setRateHistory] = useState<{ docNumber: string; docType: string; docDate: string; rate: number; discountPercent: number; quantity: number; unit: string }[]>([]);
   const [rateHistoryIdx, setRateHistoryIdx] = useState<number | null>(null);
   const [rateHistoryLoading, setRateHistoryLoading] = useState(false);
+  const [waDoc, setWaDoc] = useState<SalesDoc | null>(null);
+  const [companyCode, setCompanyCode] = useState('');
 
   const openRateHistory = useCallback(async (idx: number) => {
     const line = lines[idx];
@@ -97,6 +100,7 @@ export function SalesVoucherPage({ docType, title, subtitle, nextVoucher }: Sale
 
   useEffect(() => {
     loadAll();
+    fetch('/api/auth/me').then(r => r.ok ? r.json() : null).then(d => { if (d?.companyCode) setCompanyCode(d.companyCode); });
     const raw = sessionStorage.getItem('erp_convert_draft');
     if (raw) {
       try {
@@ -450,6 +454,7 @@ export function SalesVoucherPage({ docType, title, subtitle, nextVoucher }: Sale
                               </Button>
                             )}
                             <PrintDialog formType={docType} parameters={{ DocId: d.id, DocNumber: d.docNumber }} trigger={<Button variant="ghost" size="icon" className="h-8 w-8"><Printer className="w-3.5 h-3.5" /></Button>} />
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-[#25D366]" onClick={() => setWaDoc(d)}><MessageCircle className="w-3.5 h-3.5" /></Button>
                             <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleEdit(d)}><Pencil className="w-3.5 h-3.5" /></Button>
                             <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive" onClick={() => handleDelete(d)}><Trash2 className="w-3.5 h-3.5" /></Button>
                           </div>
@@ -462,6 +467,21 @@ export function SalesVoucherPage({ docType, title, subtitle, nextVoucher }: Sale
             )}
           </CardContent>
         </Card>
+      )}
+
+      {waDoc && (
+        <WhatsAppModal
+          open={!!waDoc}
+          onClose={() => setWaDoc(null)}
+          docType={docType}
+          docId={waDoc.id}
+          docNumber={waDoc.docNumber}
+          docDate={waDoc.docDate}
+          customerName={waDoc.customerName}
+          customerPhone={waDoc.customerPhone}
+          grandTotal={waDoc.grandTotal}
+          companyCode={companyCode}
+        />
       )}
     </div>
   );
